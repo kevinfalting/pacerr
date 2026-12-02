@@ -1,0 +1,19 @@
+# macOS metadata
+.DS_Store
+
+# Swift Package Manager and Xcode build output
+/.build/
+/DerivedData/
+*.xcarchive/
+*.xcresult/
+*.ipa
+
+# Per-user Xcode settings
+xcuserdata/
+*.xcuserstate
+
+# Local signing assets
+/Config/Signing.local.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p12

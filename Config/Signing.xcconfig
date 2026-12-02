@@ -1,0 +1,5 @@
+// For iPhone testing, create Signing.local.xcconfig beside this file.
+// Set DEVELOPMENT_TEAM[sdk=iphoneos*] to your Apple development team ID.
+// Set PACERR_DEBUG_DEVICE_BUNDLE_ID to a bundle ID your team can register.
+PACERR_DEBUG_DEVICE_BUNDLE_ID = com.pacerr.app
+#include? "Signing.local.xcconfig"
