@@ -18,47 +18,56 @@ struct RateEditor: View {
                 .id(target.format)
 
             Divider()
-            Button {
-                showingFormat = true
-            } label: {
-                HStack(spacing: 8) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack {
-                            Text("Format").foregroundStyle(.secondary)
-                            Spacer()
-                            Text(target.format.unitName)
-                                .fixedSize()
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Format").foregroundStyle(.secondary)
-                            Text(target.format.unitName)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .font(.subheadline.weight(.medium))
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Target format")
-            .accessibilityValue(target.format.unitName)
+            formatButton
         }
         .sheet(isPresented: $showingFormat) {
             RateFormatSheet(format: target.format, onApply: onFormatChange)
         }
     }
+
+    private var formatButton: some View {
+        Button {
+            showingFormat = true
+        } label: {
+            HStack(spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text("Format").foregroundStyle(.secondary)
+                        Spacer()
+                        Text(target.format.unitName)
+                            .fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Format").foregroundStyle(.secondary)
+                        Text(target.format.unitName)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline.weight(.medium))
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Target format")
+        .accessibilityValue(target.format.unitName)
+    }
 }
 
 private struct RateFormatSheet: View {
-    @State var format: RateFormat
+    @State private var format: RateFormat
     let onApply: (RateFormat) -> Void
 
     @Environment(\.dismiss) private var dismiss
+
+    init(format: RateFormat, onApply: @escaping (RateFormat) -> Void) {
+        _format = State(initialValue: format)
+        self.onApply = onApply
+    }
 
     var body: some View {
         NavigationStack {
@@ -85,19 +94,22 @@ private struct RateFormatSheet: View {
             }
             .navigationTitle("Target format")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        onApply(format)
-                        dismiss()
-                    }
-                    .keyboardShortcut(.defaultAction)
-                }
+            .toolbar { actions }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var actions: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Cancel") { dismiss() }
+                .keyboardShortcut(.cancelAction)
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Done") {
+                onApply(format)
+                dismiss()
             }
+            .keyboardShortcut(.defaultAction)
         }
     }
 
@@ -150,7 +162,8 @@ private struct RateWheels: View {
     let onAmountChange: (Int) -> Void
 
     @Environment(\.locale) private var locale
-    @ScaledMetric(relativeTo: .body) private var wheelHeight = 107.0
+    @ScaledMetric(relativeTo: .body)
+    private var wheelHeight = 107.0
 
     var body: some View {
         let layout = RateWheelLayout(target: target)
@@ -200,21 +213,26 @@ private struct RateWheels: View {
         .accessibilityIdentifier("rateWheel.\(component.name.lowercased())")
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: selected.wrappedValue += 1
-            case .decrement: selected.wrappedValue -= 1
-            @unknown default: break
+            case .increment:
+                selected.wrappedValue += 1
+            case .decrement:
+                selected.wrappedValue -= 1
+            @unknown default:
+                break
             }
         }
     }
 }
 
-// UIPickerView requests labels as needed, even when a unit has thousands of whole values.
+/// UIPickerView requests labels as needed, even when a unit has thousands of whole values.
 private struct LargeNumberWheel: UIViewRepresentable {
     let choices: ClosedRange<Int>
     let style: IntegerFormatStyle<Int>
     @Binding var selection: Int
 
-    func makeCoordinator() -> Coordinator { Coordinator(wheel: self) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(wheel: self)
+    }
 
     func makeUIView(context: Context) -> UIPickerView {
         let picker = UIPickerView()
@@ -239,19 +257,23 @@ private struct LargeNumberWheel: UIViewRepresentable {
     final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
         var wheel: LargeNumberWheel
 
-        init(wheel: LargeNumberWheel) { self.wheel = wheel }
+        init(wheel: LargeNumberWheel) {
+            self.wheel = wheel
+        }
 
-        func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
+        func numberOfComponents(in _: UIPickerView) -> Int {
+            1
+        }
 
-        func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
+        func pickerView(_: UIPickerView, numberOfRowsInComponent _: Int) -> Int {
             wheel.choices.count
         }
 
-        func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
+        func pickerView(_: UIPickerView, titleForRow row: Int, forComponent _: Int) -> String? {
             (wheel.choices.lowerBound + row).formatted(wheel.style)
         }
 
-        func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+        func pickerView(_: UIPickerView, didSelectRow row: Int, inComponent _: Int) {
             wheel.selection = wheel.choices.lowerBound + row
         }
     }

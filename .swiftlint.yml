@@ -1,0 +1,43 @@
+strict: true
+
+excluded:
+  - .build
+  - DerivedData
+
+opt_in_rules:
+  - all
+analyzer_rules:
+  - all
+
+disabled_rules:
+  # SwiftFormat owns these formatting choices.
+  - attributes
+  - contrasted_opening_brace
+  - explicit_self
+  - file_types_order
+  - multiline_call_arguments
+  - multiline_function_chains
+  - no_extension_access_modifier
+  - opening_brace
+  - sorted_enum_cases
+  - type_contents_order
+  - vertical_whitespace_between_cases
+
+  # Keep Swift's inferred types and implicit internal access, and use XCTest.
+  - discouraged_default_parameter
+  - explicit_acl
+  - explicit_enum_raw_value
+  - explicit_top_level_acl
+  - explicit_type_interface
+  - missing_docs
+  - no_grouping_extension
+  - one_declaration_per_file
+  - prefer_nimble
+  - prefixed_toplevel_constant
+  - required_deinit
+
+  # SwiftUI and unit tests use view dimensions, unit conversions and fixtures.
+  - no_magic_numbers
+
+trailing_comma:
+  mandatory_comma: true

@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: Tests, build, and lint
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Run Swift package tests
+        run: |
+          swift test --scratch-path "$RUNNER_TEMP/pacerr-package" --verbose \
+            -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete \
+            2>&1 | tee "$RUNNER_TEMP/pacerr-package.log"
+
+      - name: Build the iOS app for Simulator
+        run: |
+          xcodebuild -project Pacerr.xcodeproj -scheme Pacerr -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/pacerr-app" \
+            CODE_SIGNING_ALLOWED=NO SWIFT_TREAT_WARNINGS_AS_ERRORS=YES \
+            SWIFT_STRICT_CONCURRENCY=complete build \
+            2>&1 | tee "$RUNNER_TEMP/pacerr-app.log"
+
+      - name: Install pinned lint tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p pacerr-tools
+          curl -fsSL --retry 3 -o swiftlint.zip \
+            https://github.com/realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip
+          curl -fsSL --retry 3 -o swiftformat.zip \
+            https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.7/swiftformat.zip
+          curl -fsSL --retry 3 -o actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_arm64.tar.gz
+          shasum -a 256 -c <<'CHECKSUMS'
+          c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0  swiftlint.zip
+          e82e224325cbd3403fc7b68caf6c917926dc106de3af875fca4b87e3c4634038  swiftformat.zip
+          aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f  actionlint.tar.gz
+          CHECKSUMS
+          unzip -q swiftlint.zip -d pacerr-tools
+          unzip -q swiftformat.zip -d pacerr-tools
+          tar -xzf actionlint.tar.gz -C pacerr-tools actionlint
+          echo "$RUNNER_TEMP/pacerr-tools" >> "$GITHUB_PATH"
+
+      - name: Validate GitHub Actions workflows
+        run: actionlint -color
+
+      - name: Check Swift formatting
+        run: swiftformat . --lint --strict --reporter github-actions-log --cache ignore
+
+      - name: Lint Swift sources
+        run: swiftlint lint --strict --no-cache --reporter github-actions-logging
+
+      - name: Analyze compiled iOS sources
+        run: |
+          swiftlint analyze --strict --reporter github-actions-logging \
+            --compiler-log-path "$RUNNER_TEMP/pacerr-app.log" Pacerr Shared
+
+      - name: Analyze compiled Swift tests
+        run: |
+          # Keep compiler invocations but avoid replaying SwiftPM's verbose flag in SourceKit.
+          sed 's/ -v / /g' "$RUNNER_TEMP/pacerr-package.log" > "$RUNNER_TEMP/pacerr-test-analysis.log"
+          swiftlint analyze --strict --reporter github-actions-logging \
+            --compiler-log-path "$RUNNER_TEMP/pacerr-test-analysis.log" PacerrTests

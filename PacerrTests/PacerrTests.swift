@@ -1,13 +1,25 @@
-import XCTest
 @testable import PacerrCore
+import XCTest
 
 final class PacerrTests: XCTestCase {
     func testPaceGapAheadBehindAndOnTarget() {
         let target = 600.0
         let expectedMeters = 600.0 / target * PaceMath.metersPerMile
-        XCTAssertEqual(PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters + 10), 32.8084, accuracy: 0.01)
-        XCTAssertEqual(PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters - 10), -32.8084, accuracy: 0.01)
-        XCTAssertEqual(PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters), 0, accuracy: 0.001)
+        XCTAssertEqual(
+            PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters + 10),
+            32.8084,
+            accuracy: 0.01
+        )
+        XCTAssertEqual(
+            PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters - 10),
+            -32.8084,
+            accuracy: 0.01
+        )
+        XCTAssertEqual(
+            PaceMath.gapFeet(targetSecondsPerMile: target, elapsedSeconds: 600, distanceMeters: expectedMeters),
+            0,
+            accuracy: 0.001
+        )
     }
 
     func testGPSQualityRejectsBadFixesAndImplausibleSegments() {
@@ -22,10 +34,9 @@ final class PacerrTests: XCTestCase {
         XCTAssertFalse(RunLocationQuality.acceptsSegment(meters: 50, seconds: 11))
     }
 
-    func testGapSmoothingReducesSingleSampleJumpAndTracksSustainedChange() {
+    func testGapSmoothingReducesSingleSampleJumpAndTracksSustainedChange() throws {
         let baseline = [20.0, 22, 21, 20, 22]
-        XCTAssertEqual(PaceMath.smoothedGap(baseline + [100])!, 37, accuracy: 0.001)
-        XCTAssertEqual(PaceMath.smoothedGap(baseline + [100, 100, 100, 100, 100])!, 100, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(PaceMath.smoothedGap(baseline + [100])), 37, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(PaceMath.smoothedGap(baseline + [100, 100, 100, 100, 100])), 100, accuracy: 0.001)
     }
-
 }

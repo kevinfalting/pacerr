@@ -1,5 +1,5 @@
-import XCTest
 @testable import PacerrCore
+import XCTest
 
 final class RateSelectionTests: XCTestCase {
     func testSwitchesUseOriginalReferenceUntilAnActualWheelEdit() throws {
@@ -7,7 +7,7 @@ final class RateSelectionTests: XCTestCase {
         var selection = RateSelection(target: original, referenceSecondsPerMile: original.secondsPerMile)
         let speed = RateFormat(direction: .speed, distance: .miles, time: .hours)
         let pacePerFoot = RateFormat(direction: .pace, distance: .feet, time: .seconds)
-        for _ in 0..<3 {
+        for _ in 0 ..< 3 {
             selection.select(format: speed)
             XCTAssertEqual(selection.target.amount, 7)
             XCTAssertEqual(selection.target.secondsPerMile, 3_600.0 / 7, accuracy: 0.000001)
@@ -60,18 +60,28 @@ final class RateSelectionTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
 
-        let cases: [(String, RateDistance, Int, String)] = [
-            ("en_US", .miles, 600, "10:00/mi"),
-            ("en_GB", .miles, 600, "10:00/mi"),
-            ("fr_FR", .kilometers, 373, "6:13/km"),
-            ("en-US-u-ms-metric", .kilometers, 373, "6:13/km")
+        struct LocaleExpectation {
+            let identifier: String
+            let distance: RateDistance
+            let amount: Int
+            let text: String
+        }
+
+        let cases = [
+            LocaleExpectation(identifier: "en_US", distance: .miles, amount: 600, text: "10:00/mi"),
+            LocaleExpectation(identifier: "en_GB", distance: .miles, amount: 600, text: "10:00/mi"),
+            LocaleExpectation(identifier: "fr_FR", distance: .kilometers, amount: 373, text: "6:13/km"),
+            LocaleExpectation(identifier: "en-US-u-ms-metric", distance: .kilometers, amount: 373, text: "6:13/km"),
         ]
-        for (identifier, distance, amount, text) in cases {
-            let locale = Locale(identifier: identifier)
+        for expected in cases {
+            let locale = Locale(identifier: expected.identifier)
             let selection = RateSelection.load(from: defaults, locale: locale)
-            XCTAssertEqual(selection.target.format, RateFormat(direction: .pace, distance: distance, time: .minutes))
-            XCTAssertEqual(selection.target.amount, amount)
-            XCTAssertEqual(selection.target.format.text(for: amount, locale: locale), text)
+            XCTAssertEqual(
+                selection.target.format,
+                RateFormat(direction: .pace, distance: expected.distance, time: .minutes)
+            )
+            XCTAssertEqual(selection.target.amount, expected.amount)
+            XCTAssertEqual(selection.target.format.text(for: expected.amount, locale: locale), expected.text)
             XCTAssertEqual(selection.referenceSecondsPerMile, 600)
         }
     }

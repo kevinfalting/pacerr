@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "PacerrCore", targets: ["PacerrCore"])],
     targets: [
         .target(name: "PacerrCore", path: "Shared"),
-        .testTarget(name: "PacerrCoreTests", dependencies: ["PacerrCore"], path: "PacerrTests")
+        .testTarget(name: "PacerrCoreTests", dependencies: ["PacerrCore"], path: "PacerrTests"),
     ]
 )

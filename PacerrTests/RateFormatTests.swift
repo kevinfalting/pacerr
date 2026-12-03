@@ -1,16 +1,22 @@
-import XCTest
 @testable import PacerrCore
+import XCTest
 
 final class RateFormatTests: XCTestCase {
     func testDeviceDefaultsHonorMeasurementPreferences() {
         let metric = RateFormat(direction: .pace, distance: .kilometers, time: .minutes)
         for identifier in ["en_US", "en_GB"] {
-            XCTAssertEqual(RateFormat.preferred(hasLegacyTarget: false, locale: Locale(identifier: identifier)), .minutesPerMile)
+            XCTAssertEqual(
+                RateFormat.preferred(hasLegacyTarget: false, locale: Locale(identifier: identifier)),
+                .minutesPerMile
+            )
         }
         for identifier in ["fr_FR", "en-US-u-ms-metric"] {
             XCTAssertEqual(RateFormat.preferred(hasLegacyTarget: false, locale: Locale(identifier: identifier)), metric)
         }
-        XCTAssertEqual(RateFormat.preferred(hasLegacyTarget: true, locale: Locale(identifier: "fr_FR")), .minutesPerMile)
+        XCTAssertEqual(
+            RateFormat.preferred(hasLegacyTarget: true, locale: Locale(identifier: "fr_FR")),
+            .minutesPerMile
+        )
     }
 
     func testWheelValuesUseDeviceNumberFormatting() {
@@ -31,7 +37,11 @@ final class RateFormatTests: XCTestCase {
         let kilometerAmount = try XCTUnwrap(perKilometer.amount(forSecondsPerMile: 600))
         XCTAssertEqual(kilometerAmount, 373)
         XCTAssertEqual(perKilometer.text(for: kilometerAmount, locale: locale), "6:13/km")
-        XCTAssertEqual(try XCTUnwrap(perKilometer.secondsPerMile(for: kilometerAmount)), 373 * 1.609344, accuracy: 0.000001)
+        XCTAssertEqual(
+            try XCTUnwrap(perKilometer.secondsPerMile(for: kilometerAmount)),
+            373 * 1.609344,
+            accuracy: 0.000001
+        )
     }
 
     func testAllUnitPairsConvertLegacyEndpointsToPositiveWholeValues() throws {

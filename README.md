@@ -27,7 +27,11 @@ The local signing file is ignored by Git. Sign in to your Apple Account in Xcode
 
 ## Development
 
-Run the pace calculation and GPS filtering unit tests with `swift test`. See the [OpenSpec behavior spec](openspec/specs/run-pace-feedback/spec.md) for the app’s requirements.
+Run all unit tests with `swift test`. GitHub Actions runs the same suite on every push to `main` and every pull request. CI also builds the iOS app for Simulator and enables complete Swift concurrency checking with compiler warnings treated as errors.
+
+Run `swiftformat . --lint --strict`, `swiftlint lint --strict`, and `actionlint` locally to check formatting, Swift lint, and GitHub Actions workflows. CI pins the tool versions in [the workflow](.github/workflows/ci.yml) and runs SwiftLint’s compiler-backed analysis against clean builds. [The SwiftLint configuration](.swiftlint.yml) lists rule exceptions for SwiftFormat, SwiftUI, and XCTest.
+
+See the [OpenSpec behavior spec](openspec/specs/run-pace-feedback/spec.md) for the app’s requirements.
 
 ## License
 

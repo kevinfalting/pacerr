@@ -5,18 +5,24 @@ enum PaceMath {
     static let feetPerMeter = 3.28084
 
     static func gapFeet(targetSecondsPerMile: Double, elapsedSeconds: TimeInterval, distanceMeters: Double) -> Double {
-        guard targetSecondsPerMile > 0, elapsedSeconds >= 0, distanceMeters >= 0 else { return 0 }
+        guard targetSecondsPerMile > 0, elapsedSeconds >= 0, distanceMeters >= 0 else {
+            return 0
+        }
         let expectedMeters = elapsedSeconds / targetSecondsPerMile * metersPerMile
         return (distanceMeters - expectedMeters) * feetPerMeter
     }
 
     static func paceSecondsPerMile(elapsedSeconds: TimeInterval, distanceMeters: Double) -> Double? {
-        guard distanceMeters > 0 else { return nil }
+        guard distanceMeters > 0 else {
+            return nil
+        }
         return elapsedSeconds / (distanceMeters / metersPerMile)
     }
 
     static func smoothedGap(_ samples: [Double], windowSize: Int = 5) -> Double? {
-        guard windowSize > 0, !samples.isEmpty else { return nil }
+        guard windowSize > 0, !samples.isEmpty else {
+            return nil
+        }
         let window = samples.suffix(windowSize)
         return window.reduce(0, +) / Double(window.count)
     }
@@ -26,11 +32,11 @@ enum RunLocationQuality {
     static let maximumFixAge: TimeInterval = 10
 
     static func acceptsFix(age: TimeInterval, horizontalAccuracy: Double) -> Bool {
-        (-1...maximumFixAge).contains(age) && (0...30).contains(horizontalAccuracy)
+        (-1 ... maximumFixAge).contains(age) && (0 ... 30).contains(horizontalAccuracy)
     }
 
     static func acceptsSegment(meters: Double, seconds: TimeInterval) -> Bool {
         seconds > 0 && seconds <= maximumFixAge &&
-            (0...75).contains(meters) && meters / seconds <= 12
+            (0 ... 75).contains(meters) && meters / seconds <= 12
     }
 }

@@ -42,16 +42,14 @@ struct ContentView: View {
                     if let message = tracker.locationMessage {
                         Text(message).font(.callout).multilineTextAlignment(.center).foregroundStyle(.orange)
                     }
-                    Button {
-                        rateSelection.save()
-                        tracker.start(target: rateSelection.target)
-                    } label: {
-                        Label("Start Run", systemImage: "play.fill")
-                            .font(.headline).frame(maxWidth: .infinity).padding(18)
-                    }
-                    .buttonStyle(.borderedProminent).tint(.green)
-                    Text("Pacerr uses precise location during your run, including while the screen is locked. Location is processed on this iPhone and tracking stops when you end the run.")
-                        .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                    startRunButton
+                    Text(
+                        """
+                        Pacerr uses precise location during your run, including while the screen is locked. \
+                        Location is processed on this iPhone and tracking stops when you end the run.
+                        """
+                    )
+                    .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
                     if tracker.authorization == .denied || tracker.authorization == .restricted {
                         Button("Open Settings", action: openLocationSettings)
                     }
@@ -61,6 +59,17 @@ struct ContentView: View {
             .background(Color(red: 0.95, green: 0.96, blue: 0.93).ignoresSafeArea())
             .navigationTitle("Pacerr").navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var startRunButton: some View {
+        Button {
+            rateSelection.save()
+            tracker.start(target: rateSelection.target)
+        } label: {
+            Label("Start Run", systemImage: "play.fill")
+                .font(.headline).frame(maxWidth: .infinity).padding(18)
+        }
+        .buttonStyle(.borderedProminent).tint(.green)
     }
 
     private var rateEditor: some View {
@@ -96,7 +105,10 @@ struct ContentView: View {
             }
             Spacer()
             HStack {
-                Label(String(format: "%.2f mi", tracker.distanceMeters / PaceMath.metersPerMile), systemImage: "figure.run")
+                Label(
+                    String(format: "%.2f mi", tracker.distanceMeters / PaceMath.metersPerMile),
+                    systemImage: "figure.run"
+                )
                 Spacer()
                 if let target = tracker.target {
                     Text("Target \(rateText(target))")
@@ -107,7 +119,10 @@ struct ContentView: View {
             }.buttonStyle(.borderedProminent).tint(.white.opacity(0.18)).padding(.horizontal, 24).padding(.bottom, 30)
         }
         .foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background((tracker.hasReliableLocation ? color : Color(white: 0.20)).ignoresSafeArea()).animation(.easeInOut(duration: 0.35), value: ahead)
+        .background((tracker.hasReliableLocation ? color : Color(white: 0.20)).ignoresSafeArea()).animation(
+            .easeInOut(duration: 0.35),
+            value: ahead
+        )
     }
 
     private func summaryView(_ summary: RunSummary) -> some View {
@@ -115,14 +130,20 @@ struct ContentView: View {
         let average = summary.averagePaceSecondsPerMile.flatMap { RateTarget(format: format, reference: $0) }
         return NavigationStack {
             VStack(spacing: 24) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(.green)
+                    .accessibilityHidden(true)
                 Text("Run complete").font(.largeTitle.bold())
                 VStack(spacing: 0) {
                     summaryRow("Distance", String(format: "%.2f mi", summary.distanceMeters / PaceMath.metersPerMile))
                     Divider()
                     summaryRow("Elapsed time", timeString(summary.elapsedSeconds))
                     Divider()
-                    summaryRow(format.direction == .pace ? "Average pace" : "Average speed", average.map(rateText) ?? "—")
+                    summaryRow(
+                        format.direction == .pace ? "Average pace" : "Average speed",
+                        average.map(rateText) ?? "—"
+                    )
                     Divider()
                     summaryRow(format.direction == .pace ? "Target pace" : "Target speed", rateText(summary.target))
                 }.padding(.horizontal, 18).background(.white, in: RoundedRectangle(cornerRadius: 18))
@@ -138,17 +159,23 @@ struct ContentView: View {
     }
 
     private func openLocationSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            openURL(url)
+        }
     }
 
     private func summaryRow(_ title: String, _ value: String) -> some View {
-        HStack { Text(title).foregroundStyle(.secondary); Spacer(); Text(value).fontWeight(.semibold) }
-            .padding(.vertical, 16)
+        HStack {
+            Text(title).foregroundStyle(.secondary)
+            Spacer()
+            Text(value).fontWeight(.semibold)
+        }
+        .padding(.vertical, 16)
     }
 
     private func timeString(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds))
-        return String(format: "%lld:%02lld:%02lld", Int64(total / 3600), Int64((total / 60) % 60), Int64(total % 60))
+        return String(format: "%lld:%02lld:%02lld", Int64(total / 3_600), Int64((total / 60) % 60), Int64(total % 60))
     }
 
     private func rateText(_ target: RateTarget) -> String {
