@@ -66,6 +66,13 @@ jobs:
             SWIFT_STRICT_CONCURRENCY=complete build \
             2>&1 | tee "$RUNNER_TEMP/pacerr-app.log"
 
+      - name: Check built app privacy settings
+        run: Scripts/check-app-privacy.sh "$RUNNER_TEMP/pacerr-app/Build/Products/Debug-iphonesimulator/Pacerr.app"
+
+      - name: Run iOS Simulator smoke test
+        run: |
+          Scripts/test-simulator.sh "$RUNNER_TEMP/pacerr-ui" 2>&1 | tee "$RUNNER_TEMP/pacerr-ui.log"
+
       - name: Install pinned lint tools
         working-directory: ${{ runner.temp }}
         run: |
@@ -106,3 +113,8 @@ jobs:
           sed 's/ -v / /g' "$RUNNER_TEMP/pacerr-package.log" > "$RUNNER_TEMP/pacerr-test-analysis.log"
           swiftlint analyze --strict --reporter github-actions-logging \
             --compiler-log-path "$RUNNER_TEMP/pacerr-test-analysis.log" PacerrTests
+
+      - name: Analyze compiled UI tests
+        run: |
+          swiftlint analyze --strict --reporter github-actions-logging \
+            --compiler-log-path "$RUNNER_TEMP/pacerr-ui.log" PacerrUITests

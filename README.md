@@ -29,9 +29,13 @@ The local signing file is ignored by Git. Sign in to your Apple Account in Xcode
 
 Run all unit tests with `swift test`. GitHub Actions runs the same suite on every push to `main` and every pull request. CI also builds the iOS app for Simulator and enables complete Swift concurrency checking with compiler warnings treated as errors.
 
+Run `Scripts/test-simulator.sh` with the iOS 26.5 Simulator runtime to verify first-run location permission, pace feedback on a simulated route, and the run summary. CI also validates the privacy manifest and location settings in the built app bundle.
+
 Run `swiftformat . --lint --strict`, `swiftlint lint --strict`, and `actionlint` locally to check formatting, Swift lint, and GitHub Actions workflows. CI pins the tool versions in [the workflow](.github/workflows/ci.yml) and runs SwiftLint’s compiler-backed analysis against clean builds. [The SwiftLint configuration](.swiftlint.yml) lists rule exceptions for SwiftFormat, SwiftUI, and XCTest.
 
 CI validates live specs and active changes with `openspec validate --all --strict --no-interactive` and checks archived tasks with `openspec validate --archived --no-interactive`. See the [OpenSpec behavior spec](openspec/specs/run-pace-feedback/spec.md) for the app’s requirements.
+
+The [security workflow](.github/workflows/security.yml) runs Gitleaks, zizmor, and Swift CodeQL, and reviews dependency changes on pull requests. To scan staged changes locally, install Gitleaks and run `git config --local core.hooksPath .githooks`.
 
 ## License
 

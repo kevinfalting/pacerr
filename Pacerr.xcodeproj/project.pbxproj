@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B00000000000000000000069 /* RunSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002F /* RunSmokeTests.swift */; };
 		B00000000000000000000060 /* PacerrApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000024 /* PacerrApp.swift */; };
 		B00000000000000000000061 /* RunTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000025 /* RunTracker.swift */; };
 		B00000000000000000000063 /* PaceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000028 /* PaceMath.swift */; };
@@ -15,6 +16,16 @@
 		B00000000000000000000064 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000029 /* Assets.xcassets */; };
 		B00000000000000000000066 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002B /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B00000000000000000000050 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B00000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B00000000000000000000002;
+			remoteInfo = Pacerr;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		B00000000000000000000024 /* PacerrApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacerrApp.swift; sourceTree = "<group>"; };
@@ -27,6 +38,8 @@
 		B0000000000000000000002B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B0000000000000000000002C /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
 		B00000000000000000000040 /* Pacerr.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pacerr.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0000000000000000000002F /* RunSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunSmokeTests.swift; sourceTree = "<group>"; };
+		B00000000000000000000041 /* PacerrUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PacerrUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				B00000000000000000000022 /* Pacerr */,
+				B00000000000000000000023 /* PacerrUITests */,
 				B0000000000000000000002C /* Signing.xcconfig */,
 				B00000000000000000000021 /* Products */,
 			);
@@ -53,6 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				B00000000000000000000040 /* Pacerr.app */,
+				B00000000000000000000041 /* PacerrUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +85,14 @@
 				B0000000000000000000002B /* PrivacyInfo.xcprivacy */,
 			);
 			path = Pacerr;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000023 /* PacerrUITests */ = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000002F /* RunSmokeTests.swift */,
+			);
+			path = PacerrUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -92,6 +115,22 @@
 			productReference = B00000000000000000000040 /* Pacerr.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B00000000000000000000003 /* PacerrUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B00000000000000000000012 /* Build configuration list for PBXNativeTarget "PacerrUITests" */;
+			buildPhases = (
+				B00000000000000000000033 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B00000000000000000000051 /* PBXTargetDependency */,
+			);
+			name = PacerrUITests;
+			productName = PacerrUITests;
+			productReference = B00000000000000000000041 /* PacerrUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -103,6 +142,10 @@
 				TargetAttributes = {
 					B00000000000000000000002 = {
 						CreatedOnToolsVersion = 26.5;
+					};
+					B00000000000000000000003 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = B00000000000000000000002;
 					};
 				};
 			};
@@ -120,6 +163,7 @@
 			projectRoot = "";
 			targets = (
 				B00000000000000000000002 /* Pacerr */,
+				B00000000000000000000003 /* PacerrUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -149,7 +193,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B00000000000000000000033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000069 /* RunSmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B00000000000000000000051 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B00000000000000000000002 /* Pacerr */;
+			targetProxy = B00000000000000000000050 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B00000000000000000000070 /* Debug */ = {
@@ -201,6 +261,34 @@
 			};
 			name = Release;
 		};
+		B00000000000000000000074 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pacerr.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pacerr;
+			};
+			name = Debug;
+		};
+		B00000000000000000000075 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pacerr.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pacerr;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -218,6 +306,15 @@
 			buildConfigurations = (
 				B00000000000000000000072 /* Debug */,
 				B00000000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B00000000000000000000012 /* Build configuration list for PBXNativeTarget "PacerrUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B00000000000000000000074 /* Debug */,
+				B00000000000000000000075 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
