@@ -82,12 +82,10 @@ jobs:
           queries: security-extended
 
       - name: Build Swift app for CodeQL
-        timeout-minutes: 5
         run: |
-          # Run the compiler directly so Xcode's build services stay outside CodeQL's tracer.
-          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target arm64-apple-ios17.0-simulator \
-            -swift-version 5 -parse-as-library -module-name Pacerr \
-            -o "$RUNNER_TEMP/pacerr-codeql" Pacerr/*.swift Shared/*.swift
+          xcodebuild -project Pacerr.xcodeproj -scheme Pacerr -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/pacerr-codeql" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
