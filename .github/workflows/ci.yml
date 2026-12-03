@@ -13,6 +13,33 @@ defaults:
     shell: bash
 
 jobs:
+  openspec:
+    name: Validate OpenSpec
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install OpenSpec 2.2.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o openspec-linux-x64.tar.gz \
+            https://github.com/Fission-AI/OpenSpec/releases/download/v2.2.0/openspec-linux-x64.tar.gz
+          sha256sum -c <<'CHECKSUM'
+          f91f0bc22ecd51279178bf91aaf6149ceba5b95dae9cc46f80f91fb14633e594  openspec-linux-x64.tar.gz
+          CHECKSUM
+          mkdir -p openspec-bin
+          tar -xzf openspec-linux-x64.tar.gz -C openspec-bin openspec
+          echo "$RUNNER_TEMP/openspec-bin" >> "$GITHUB_PATH"
+
+      - name: Validate live specs and active changes
+        run: openspec validate --all --strict --no-interactive
+
+      - name: Check archived tasks
+        run: openspec validate --archived --no-interactive
+
   checks:
     name: Tests, build, and lint
     runs-on: macos-26

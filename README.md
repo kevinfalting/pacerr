@@ -31,7 +31,7 @@ Run all unit tests with `swift test`. GitHub Actions runs the same suite on ever
 
 Run `swiftformat . --lint --strict`, `swiftlint lint --strict`, and `actionlint` locally to check formatting, Swift lint, and GitHub Actions workflows. CI pins the tool versions in [the workflow](.github/workflows/ci.yml) and runs SwiftLint’s compiler-backed analysis against clean builds. [The SwiftLint configuration](.swiftlint.yml) lists rule exceptions for SwiftFormat, SwiftUI, and XCTest.
 
-See the [OpenSpec behavior spec](openspec/specs/run-pace-feedback/spec.md) for the app’s requirements.
+CI validates live specs and active changes with `openspec validate --all --strict --no-interactive` and checks archived tasks with `openspec validate --archived --no-interactive`. See the [OpenSpec behavior spec](openspec/specs/run-pace-feedback/spec.md) for the app’s requirements.
 
 ## License
 
