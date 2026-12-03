@@ -9,16 +9,9 @@ struct PacerrApp: App {
 
 struct ContentView: View {
     @StateObject private var tracker = RunTracker()
-    @AppStorage("targetPaceSecondsPerMile") private var savedTargetPace = 600.0
-    @State private var paceMinutes = "10"
-    @State private var paceSeconds = "00"
-    private enum PaceField: String { case minutes, seconds }
-    @FocusState private var focusedField: PaceField?
+    @State private var rateSelection = RateSelection.load()
     @Environment(\.openURL) private var openURL
-
-    private var selectedPaceSeconds: Double? {
-        PaceMath.parseTarget(minutes: paceMinutes, seconds: paceSeconds)
-    }
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Group {
@@ -30,73 +23,53 @@ struct ContentView: View {
                 setupView
             }
         }
-        .onAppear {
-            let pace = max(1, Int(savedTargetPace))
-            paceMinutes = String(pace / 60)
-            paceSeconds = String(format: "%02d", pace % 60)
-        }
+        .onChange(of: rateSelection) { _, selection in selection.save() }
         .preferredColorScheme(.light)
     }
 
     private var setupView: some View {
         NavigationStack {
-            VStack(spacing: 26) {
-                VStack(spacing: 8) {
-                    Image(systemName: "figure.run").font(.system(size: 56, weight: .medium)).foregroundStyle(.green)
-                    Text("Run Pace").font(.largeTitle.bold())
-                    Text("Choose your goal. We’ll show how far ahead or behind you are.")
-                        .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("TARGET PACE").font(.caption.bold()).foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        paceField(.minutes, text: $paceMinutes)
-                        Text(":").font(.title.bold())
-                        paceField(.seconds, text: $paceSeconds)
-                        Text("per mile").foregroundStyle(.secondary)
+            ScrollView {
+                VStack(spacing: 18) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(rateSelection.target.format.direction == .pace ? "Target pace" : "Target speed")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        rateEditor
                     }
-                }.padding(20).background(.white, in: RoundedRectangle(cornerRadius: 20))
-                if let message = tracker.locationMessage {
-                    Text(message).font(.callout).multilineTextAlignment(.center).foregroundStyle(.orange)
+                    .padding(16)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 20))
+                    if let message = tracker.locationMessage {
+                        Text(message).font(.callout).multilineTextAlignment(.center).foregroundStyle(.orange)
+                    }
+                    Button {
+                        rateSelection.save()
+                        tracker.start(target: rateSelection.target)
+                    } label: {
+                        Label("Start Run", systemImage: "play.fill")
+                            .font(.headline).frame(maxWidth: .infinity).padding(18)
+                    }
+                    .buttonStyle(.borderedProminent).tint(.green)
+                    Text("Pacerr uses precise location during your run, including while the screen is locked. Location is processed on this iPhone and tracking stops when you end the run.")
+                        .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
+                    if tracker.authorization == .denied || tracker.authorization == .restricted {
+                        Button("Open Settings", action: openLocationSettings)
+                    }
                 }
-                Button {
-                    guard let pace = selectedPaceSeconds else { return }
-                    savedTargetPace = pace
-                    focusedField = nil
-                    tracker.start(targetPaceSecondsPerMile: pace)
-                } label: {
-                    Label("Start Run", systemImage: "play.fill")
-                        .font(.headline).frame(maxWidth: .infinity).padding(18)
-                }
-                .buttonStyle(.borderedProminent).tint(.green).disabled(selectedPaceSeconds == nil)
-                Text("Pacerr uses precise location during your run, including while the screen is locked. Location is processed on this iPhone and tracking stops when you end the run.")
-                    .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
-                if tracker.authorization == .denied || tracker.authorization == .restricted {
-                    Button("Open Settings", action: openLocationSettings)
-                }
-                Spacer(minLength: 0)
+                .padding(20)
             }
-            .padding(24)
             .background(Color(red: 0.95, green: 0.96, blue: 0.93).ignoresSafeArea())
             .navigationTitle("Pacerr").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focusedField = nil }
-                }
-            }
         }
     }
 
-    private func paceField(_ field: PaceField, text: Binding<String>) -> some View {
-        TextField(field == .minutes ? "min" : "sec", text: text)
-            .accessibilityLabel(field == .minutes ? "Pace minutes" : "Pace seconds")
-            .focused($focusedField, equals: field)
-            .keyboardType(.numberPad).multilineTextAlignment(.center).font(.title2.monospacedDigit().bold())
-            .frame(width: 66).padding(10).background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 10))
-            .onChange(of: text.wrappedValue) { _, newValue in
-                text.wrappedValue = String(newValue.filter(\.isNumber).prefix(2))
-            }
+    private var rateEditor: some View {
+        let current = rateSelection.target.format
+        return RateEditor(target: rateSelection.target) { format in
+            rateSelection.select(format: format)
+        } onAmountChange: { amount in
+            rateSelection.select(amount: amount, in: current)
+        }
     }
 
     private var activeRunView: some View {
@@ -125,7 +98,9 @@ struct ContentView: View {
             HStack {
                 Label(String(format: "%.2f mi", tracker.distanceMeters / PaceMath.metersPerMile), systemImage: "figure.run")
                 Spacer()
-                Text("Target \(paceString(tracker.targetPaceSecondsPerMile))/mi")
+                if let target = tracker.target {
+                    Text("Target \(rateText(target))")
+                }
             }.font(.subheadline.weight(.semibold)).padding(.horizontal, 24).padding(.bottom, 20)
             Button(role: .destructive, action: tracker.end) {
                 Label("End Run", systemImage: "stop.fill").font(.headline).frame(maxWidth: .infinity).padding(16)
@@ -136,7 +111,9 @@ struct ContentView: View {
     }
 
     private func summaryView(_ summary: RunSummary) -> some View {
-        NavigationStack {
+        let format = summary.target.format
+        let average = summary.averagePaceSecondsPerMile.flatMap { RateTarget(format: format, reference: $0) }
+        return NavigationStack {
             VStack(spacing: 24) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
                 Text("Run complete").font(.largeTitle.bold())
@@ -145,9 +122,9 @@ struct ContentView: View {
                     Divider()
                     summaryRow("Elapsed time", timeString(summary.elapsedSeconds))
                     Divider()
-                    summaryRow("Average pace", summary.averagePaceSecondsPerMile.map { "\(paceString($0))/mi" } ?? "—")
+                    summaryRow(format.direction == .pace ? "Average pace" : "Average speed", average.map(rateText) ?? "—")
                     Divider()
-                    summaryRow("Target pace", "\(paceString(summary.targetPaceSecondsPerMile))/mi")
+                    summaryRow(format.direction == .pace ? "Target pace" : "Target speed", rateText(summary.target))
                 }.padding(.horizontal, 18).background(.white, in: RoundedRectangle(cornerRadius: 18))
                 Button {
                     tracker.clearSummary()
@@ -174,8 +151,7 @@ struct ContentView: View {
         return String(format: "%lld:%02lld:%02lld", Int64(total / 3600), Int64((total / 60) % 60), Int64(total % 60))
     }
 
-    private func paceString(_ seconds: Double) -> String {
-        let total = max(0, Int(seconds.rounded()))
-        return String(format: "%lld:%02lld", Int64(total / 60), Int64(total % 60))
+    private func rateText(_ target: RateTarget) -> String {
+        target.format.text(for: target.amount, locale: locale)
     }
 }

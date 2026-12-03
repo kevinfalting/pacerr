@@ -4,13 +4,6 @@ enum PaceMath {
     static let metersPerMile = 1_609.344
     static let feetPerMeter = 3.28084
 
-    static func parseTarget(minutes: String, seconds: String) -> Double? {
-        guard let minutes = Int(minutes), (0...99).contains(minutes),
-              let seconds = Int(seconds), (0...59).contains(seconds) else { return nil }
-        let total = minutes * 60 + seconds
-        return total > 0 ? Double(total) : nil
-    }
-
     static func gapFeet(targetSecondsPerMile: Double, elapsedSeconds: TimeInterval, distanceMeters: Double) -> Double {
         guard targetSecondsPerMile > 0, elapsedSeconds >= 0, distanceMeters >= 0 else { return 0 }
         let expectedMeters = elapsedSeconds / targetSecondsPerMile * metersPerMile

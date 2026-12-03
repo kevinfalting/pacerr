@@ -2,15 +2,6 @@ import XCTest
 @testable import PacerrCore
 
 final class PacerrTests: XCTestCase {
-    func testTargetPaceEntry() {
-        XCTAssertEqual(PaceMath.parseTarget(minutes: "8", seconds: "05"), 485)
-        XCTAssertEqual(PaceMath.parseTarget(minutes: "0", seconds: "45"), 45)
-        XCTAssertNil(PaceMath.parseTarget(minutes: "0", seconds: "00"))
-        XCTAssertNil(PaceMath.parseTarget(minutes: "8", seconds: "60"))
-        XCTAssertNil(PaceMath.parseTarget(minutes: "", seconds: "30"))
-        XCTAssertNil(PaceMath.parseTarget(minutes: "999999999999999999999", seconds: "00"))
-    }
-
     func testPaceGapAheadBehindAndOnTarget() {
         let target = 600.0
         let expectedMeters = 600.0 / target * PaceMath.metersPerMile

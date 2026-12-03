@@ -13,7 +13,7 @@ final class RunTracker: NSObject, ObservableObject, @preconcurrency CLLocationMa
     @Published private(set) var completedSummary: RunSummary?
 
     private let manager = CLLocationManager()
-    @Published private(set) var targetPaceSecondsPerMile = 600.0
+    private(set) var target: RateTarget?
     private var pendingStart = false
     private var startInstant: ContinuousClock.Instant?
     private static let deniedMessage = "Location access is off. Enable it in Settings to track a run."
@@ -33,9 +33,9 @@ final class RunTracker: NSObject, ObservableObject, @preconcurrency CLLocationMa
         manager.pausesLocationUpdatesAutomatically = false
     }
 
-    func start(targetPaceSecondsPerMile: Double) {
-        guard !isRunning, !pendingStart, targetPaceSecondsPerMile.isFinite, targetPaceSecondsPerMile > 0 else { return }
-        self.targetPaceSecondsPerMile = targetPaceSecondsPerMile
+    func start(target: RateTarget) {
+        guard !isRunning, !pendingStart else { return }
+        self.target = target
         completedSummary = nil
         distanceMeters = 0
         elapsedSeconds = 0
@@ -58,7 +58,7 @@ final class RunTracker: NSObject, ObservableObject, @preconcurrency CLLocationMa
     }
 
     func end() {
-        guard isRunning else { return }
+        guard isRunning, let target else { return }
         timer?.invalidate()
         timer = nil
         updateElapsedTime()
@@ -69,7 +69,7 @@ final class RunTracker: NSObject, ObservableObject, @preconcurrency CLLocationMa
         locationMessage = nil
         isRunning = false
         let avg = PaceMath.paceSecondsPerMile(elapsedSeconds: elapsedSeconds, distanceMeters: distanceMeters)
-        completedSummary = RunSummary(distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds, averagePaceSecondsPerMile: avg, targetPaceSecondsPerMile: targetPaceSecondsPerMile)
+        completedSummary = RunSummary(distanceMeters: distanceMeters, elapsedSeconds: elapsedSeconds, averagePaceSecondsPerMile: avg, target: target)
     }
 
     func clearSummary() { completedSummary = nil }
@@ -104,7 +104,8 @@ final class RunTracker: NSObject, ObservableObject, @preconcurrency CLLocationMa
     }
 
     private func updateGap() {
-        let gap = PaceMath.gapFeet(targetSecondsPerMile: targetPaceSecondsPerMile,
+        guard let target else { return }
+        let gap = PaceMath.gapFeet(targetSecondsPerMile: target.secondsPerMile,
                                    elapsedSeconds: elapsedSeconds, distanceMeters: distanceMeters)
         gapHistory.append(gap)
         if gapHistory.count > 5 { gapHistory.removeFirst() }
@@ -187,5 +188,5 @@ struct RunSummary {
     let distanceMeters: Double
     let elapsedSeconds: TimeInterval
     let averagePaceSecondsPerMile: Double?
-    let targetPaceSecondsPerMile: Double
+    let target: RateTarget
 }

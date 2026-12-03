@@ -10,6 +10,8 @@
 		B00000000000000000000060 /* PacerrApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000024 /* PacerrApp.swift */; };
 		B00000000000000000000061 /* RunTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000025 /* RunTracker.swift */; };
 		B00000000000000000000063 /* PaceMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000028 /* PaceMath.swift */; };
+		B00000000000000000000067 /* RateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002D /* RateFormat.swift */; };
+		B00000000000000000000068 /* RateEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002E /* RateEditor.swift */; };
 		B00000000000000000000064 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000029 /* Assets.xcassets */; };
 		B00000000000000000000066 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002B /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -19,6 +21,8 @@
 		B00000000000000000000025 /* RunTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunTracker.swift; sourceTree = "<group>"; };
 		B00000000000000000000026 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B00000000000000000000028 /* PaceMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaceMath.swift; path = ../Shared/PaceMath.swift; sourceTree = "<group>"; };
+		B0000000000000000000002D /* RateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RateFormat.swift; path = ../Shared/RateFormat.swift; sourceTree = "<group>"; };
+		B0000000000000000000002E /* RateEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateEditor.swift; sourceTree = "<group>"; };
 		B00000000000000000000029 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B0000000000000000000002B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B0000000000000000000002C /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
@@ -60,6 +64,8 @@
 				B00000000000000000000025 /* RunTracker.swift */,
 				B00000000000000000000026 /* Info.plist */,
 				B00000000000000000000028 /* PaceMath.swift */,
+				B0000000000000000000002D /* RateFormat.swift */,
+				B0000000000000000000002E /* RateEditor.swift */,
 				B00000000000000000000029 /* Assets.xcassets */,
 				B0000000000000000000002B /* PrivacyInfo.xcprivacy */,
 			);
@@ -138,6 +144,8 @@
 				B00000000000000000000060 /* PacerrApp.swift in Sources */,
 				B00000000000000000000061 /* RunTracker.swift in Sources */,
 				B00000000000000000000063 /* PaceMath.swift in Sources */,
+				B00000000000000000000067 /* RateFormat.swift in Sources */,
+				B00000000000000000000068 /* RateEditor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
