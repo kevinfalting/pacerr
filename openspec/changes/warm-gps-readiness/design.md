@@ -18,7 +18,10 @@ Use three location lifecycle modes: off, foreground preparation, and active run.
 
 ### Bound foreground preparation
 
-Use a 120-second initial foreground readiness window after launch/foreground entry, End Run, or explicit refresh. Moving between the summary and setup does not reset the window. Stop requests when the non-running app moves out of the active foreground or when the window expires; do not auto-restart in a loop while idle. Expose an accessible retry when idle. The 120-second value is a proposed starting point, not a guarantee; verify battery cost and readiness on an iPhone before release. During an active run, preserve the existing background and lock-screen behavior.
+Use a 120-second initial foreground readiness window after launch/foreground entry, End Run, or explicit refresh. Moving between the summary and setup does not reset the window. Stop requests when the non-running app moves out of the active foreground or when the window expires; do not auto-restart in a loop while idle. Expose an accessible retry when idle. The 120-second value is a proposed starting point, not a guarantee; verify battery cost and readiness on an iPhone before release. 
+### Keep active-run tracking independent of the screen
+
+While a run is active, leaving the app or locking the phone must not pause GPS, distance, elapsed time, or pace calculations. Continue processing accepted fixes while backgrounded, rather than waiting for the run screen to become visible. Enable background location only in active-run mode; on End Run disable it even if the app transitions to foreground preparation without stopping the location service. Verify continuity on a physical iPhone by switching apps and running with the device locked, then checking for actual distance and pace progress during each interval, not just a timer that catches up. Force-quit recovery is outside this proposal.
 
 ### State what the app actually knows
 
