@@ -175,9 +175,13 @@ final class RunSmokeTests: XCTestCase {
         if hasSelection(choice, on: control) {
             return
         }
-        control.tap()
         let item = app.buttons[choice]
-        XCTAssertTrue(item.waitForExistence(timeout: 10))
+        control.tap()
+        if !item.waitForExistence(timeout: 5), control.isHittable, !item.exists {
+            // The simulator can drop the tap while the sheet is settling.
+            control.tap()
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "The picker \(identifier) should offer \(choice).")
         item.tap()
         XCTAssertTrue(item.waitForNonExistence(timeout: 10))
         XCTAssertTrue(hasSelection(choice, on: control), "\(control.label) should show \(choice).")
