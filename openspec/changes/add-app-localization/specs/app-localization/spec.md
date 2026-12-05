@@ -4,6 +4,14 @@ Lets runners use Pacerr offline in a supported language, with familiar regional 
 
 ## ADDED Requirements
 
+### Requirement: Cover Apple’s App Store locale list
+
+Pacerr SHALL support all 50 locale variants enumerated in the design matrix for the initial localization release. It MAY share translations between compatible variants when the wording fits both. It SHALL resolve every listed locale without falling back to an unrelated language.
+
+#### Scenario: Select a listed locale variant
+- **WHEN** the iPhone prefers a listed language or locale, with no in-app override
+- **THEN** Pacerr uses that variant’s intended copy, or intentionally shared copy for the same language and compatible script
+
 ### Requirement: Resolve localization from device preferences
 
 With no supported explicit override, Pacerr SHALL use the first supported localization that matches the iPhone’s effective preferred-language order, including applicable iOS per-app language preference. Matching SHALL respect language and compatible script or region variants. When no supported localization matches, Pacerr SHALL use its English development localization. A saved choice that is no longer supported SHALL behave as System Default.
@@ -44,6 +52,11 @@ Pacerr SHALL make setup, Settings, active run, and summary usable in each suppor
 #### Scenario: Lay out a longer translation
 - **WHEN** translated labels do not fit side by side on a small screen at large text size
 - **THEN** the screen reflows or selects a language-specific presentation without obscuring or clipping essential run actions or measurements
+
+#### Scenario: Review localized screens before release
+- **WHEN** a build is prepared for the initial localization release
+- **THEN** an iPhone Simulator screenshot set covers every supported locale at standard and large text sizes on setup, Settings, active run, and summary
+- **AND** visual review confirms the essential controls and measurements are visible, with intentional locale-specific differences allowed
 
 #### Scenario: Present a right-to-left run
 - **WHEN** Pacerr uses a right-to-left localization

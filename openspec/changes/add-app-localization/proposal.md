@@ -7,10 +7,11 @@ Pacerr currently mixes English SwiftUI literals, rendered strings, and labels de
 ## What Changes
 
 - Make the iPhone’s preferred language the default, resolving to the best supported translation. Add a persistent Settings choice to follow the device or use one bundled language. Changes to the app language apply immediately without losing the current run or screen.
-- Bundle explicitly authored and reviewed translations in the app for every supported language. No translation vendor, runtime translation, downloadable packs, or network dependency.
+- Bundle explicitly authored translations in the app for every supported language. No translation vendor, runtime translation, downloadable packs, or network dependency.
 - Localize Pacerr’s labels, messages, controls, measurements, and accessibility speech throughout setup, Settings, active run, and summary. Localize Pacerr’s text in system permission prompts using iOS resources, with system-controlled language selection.
 - Allow language- or script-specific presentation where the common layout is not good enough, including alternative text arrangement, control presentation, and reading direction. All variants retain the same functionality and run behavior.
-- Confirm the initial supported language and region-variant list before implementation. Unsupported device languages must resolve to a complete supported translation, with English as the final fallback.
+- Target all 50 languages and locale variants in Apple’s App Store localization list at the time of this proposal. Use that list for in-app scope, not for App Store listing changes. Unsupported device languages still fall back to a supported localization.
+- Review the UI through iPhone Simulator screenshots for every target locale. Layouts may differ intentionally where needed; the same controls, run state, and metrics must remain available.
 
 ## Capabilities
 
