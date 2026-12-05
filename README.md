@@ -2,7 +2,7 @@
 
 Pacerr is an iPhone running app that shows how many feet ahead of or behind your target pace you are. Set a pace in minutes per mile and start a run. A positive number means you’re ahead, a negative number means you’re behind, and zero means you’re on target.
 
-When you end the run, Pacerr shows distance, elapsed time, average pace, and target pace. It uses precise location during the run, including while the screen is locked, and processes it on your iPhone.
+When you end the run, Pacerr shows distance, elapsed time, average pace, and target pace. It prepares GPS while the app is open and uses precise location during the run, including while the screen is locked. Location is processed on your iPhone.
 
 ## Run in Simulator
 
@@ -12,7 +12,7 @@ Open `Pacerr.xcodeproj` in Xcode, select an iPhone simulator running iOS 17 or l
 xcrun simctl location booted run 'City Run'
 ```
 
-In Pacerr, tap **Start Run** and allow location access while using the app.
+When Pacerr opens, allow location access while using the app and leave **Precise Location** on. Tap **Start Run** once access is granted.
 
 ## Run on an iPhone
 

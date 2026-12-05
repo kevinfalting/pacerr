@@ -5,8 +5,9 @@ final class RunSmokeTests: XCTestCase {
     func testFirstRunRequestsLocationAndKeepsMeasurementsWhenSettingsChange() {
         continueAfterFailure = false
         let app = makeApp()
-        app.resetAuthorizationStatus(for: .location)
-        app.launch()
+        launchWithFreshLocationDecision(app)
+        respondToLocationPrompt("Allow While Using App")
+        waitForLabel("GPS ready", on: app.staticTexts["gpsReadiness"], timeout: 30)
 
         openSettings(app)
         choose("Pace", in: "settings.rateDirection", app: app)
@@ -20,7 +21,6 @@ final class RunSmokeTests: XCTestCase {
         capture("Setup", in: app)
 
         startRun(app)
-        respondToLocationPrompt("Allow While Using App")
         let elapsed = app.staticTexts["liveElapsed"]
         let gap = app.staticTexts["liveGapUnit"]
         let target = app.staticTexts["liveTarget"]
@@ -46,8 +46,10 @@ final class RunSmokeTests: XCTestCase {
 
         verifySummaryConversions(in: app)
 
+        waitForLabel("GPS ready", on: app.staticTexts["gpsReadiness"], timeout: 10)
         app.buttons["Done"].tap()
         XCTAssertEqual(app.staticTexts["targetRate"].label, "10 km/h")
+        verifyNextRunStartsFromZero(in: app)
         app.terminate()
         app.launch()
         XCTAssertEqual(app.staticTexts["targetRate"].label, "10 km/h")
@@ -57,46 +59,14 @@ final class RunSmokeTests: XCTestCase {
     }
 
     @MainActor
-    private func verifySummaryConversions(in app: XCUIApplication) {
-        XCTAssertTrue(app.staticTexts["Run complete"].waitForExistence(timeout: 10))
-        let distance = app.staticTexts["summaryDistance"]
-        let duration = app.staticTexts["summaryElapsed"].label
-        let average = app.staticTexts["summaryAverage"]
-        let metricDistance = distance.label
-        let speedAverage = average.label
-        XCTAssertTrue(metricDistance.hasSuffix(" km"))
-        XCTAssertTrue(speedAverage.hasSuffix(" km/h"))
-        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
-        capture("Summary", in: app)
-
-        openSettings(app)
-        choose("Miles", in: "settings.totalDistance", app: app)
-        choose("Pace", in: "settings.rateDirection", app: app)
-        choose("Minutes", in: "settings.rateTime", app: app)
-        closeSettings(app)
-        XCTAssertTrue(distance.label.hasSuffix(" mi"))
-        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
-        XCTAssertTrue(average.label.hasSuffix("/km"))
-        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "6:13/km")
-
-        openSettings(app)
-        choose("Kilometers", in: "settings.totalDistance", app: app)
-        choose("Speed", in: "settings.rateDirection", app: app)
-        closeSettings(app)
-        XCTAssertEqual(distance.label, metricDistance)
-        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
-        XCTAssertEqual(average.label, speedAverage)
-        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
-    }
-
-    @MainActor
     func testSettingsAndLocationShortcutAtLargestTextSize() throws {
         continueAfterFailure = false
         let app = makeApp()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-        app.resetAuthorizationStatus(for: .location)
-        app.launch()
+        launchWithFreshLocationDecision(app)
 
+        respondToLocationPrompt("Don’t Allow")
+        XCTAssertFalse(app.buttons["Start Run"].isEnabled)
         let gear = app.buttons["appSettings"]
         XCTAssertTrue(gear.waitForExistence(timeout: 30))
         XCTAssertEqual(gear.label, "Settings")
@@ -108,8 +78,6 @@ final class RunSmokeTests: XCTestCase {
         capture("Settings Accessibility Text", in: app)
         closeSettings(app)
 
-        startRun(app)
-        respondToLocationPrompt("Don’t Allow")
         let systemSettings = app.buttons["Open iPhone Settings"]
         reveal(systemSettings, in: app)
         XCTAssertTrue(systemSettings.isHittable)
@@ -122,12 +90,10 @@ final class RunSmokeTests: XCTestCase {
 
     @MainActor
     private func verifyLargeTextRun(in app: XCUIApplication) {
-        app.resetAuthorizationStatus(for: .location)
-        app.terminate()
-        app.launch()
+        launchWithFreshLocationDecision(app)
+        respondToLocationPrompt("Allow While Using App")
         let setupTarget = app.staticTexts["targetRate"].label
         startRun(app)
-        respondToLocationPrompt("Allow While Using App")
         let end = app.buttons["End Run"]
         XCTAssertTrue(end.waitForExistence(timeout: 30))
         XCTAssertTrue(end.isHittable)
@@ -157,9 +123,20 @@ final class RunSmokeTests: XCTestCase {
     }
 
     @MainActor
+    private func launchWithFreshLocationDecision(_ app: XCUIApplication) {
+        if app.state != .notRunning {
+            app.terminate()
+        }
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+    }
+
+    @MainActor
     private func startRun(_ app: XCUIApplication) {
         let start = app.buttons["Start Run"]
         XCTAssertTrue(start.waitForExistence(timeout: 60))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: start)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed)
         reveal(start, in: app)
         start.tap()
     }
@@ -168,7 +145,7 @@ final class RunSmokeTests: XCTestCase {
     private func respondToLocationPrompt(_ title: String) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let response = springboard.buttons[title]
-        XCTAssertTrue(response.waitForExistence(timeout: 60), "Pacerr should request location on the first run.")
+        XCTAssertTrue(response.waitForExistence(timeout: 60), "Pacerr should request location on startup.")
         response.tap()
     }
 
@@ -251,5 +228,92 @@ final class RunSmokeTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    @MainActor
+    func testRelaunchAfterDenialShowsDismissibleSettingsReminder() {
+        continueAfterFailure = false
+        let app = makeApp()
+        launchWithFreshLocationDecision(app)
+        respondToLocationPrompt("Allow While Using App")
+        launchWithFreshLocationDecision(app)
+        respondToLocationPrompt("Don’t Allow")
+        XCTAssertTrue(app.buttons["Start Run"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Start Run"].isEnabled)
+        XCTAssertFalse(app.alerts["Location Access Is Off"].exists)
+
+        app.terminate()
+        app.launch()
+        let reminder = app.alerts["Location Access Is Off"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: 15))
+        XCTAssertTrue(reminder.buttons["Open iPhone Settings"].exists)
+        reminder.buttons["Not Now"].tap()
+        XCTAssertTrue(reminder.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Start Run"].isEnabled)
+        openSettings(app)
+    }
+
+    @MainActor
+    func testForegroundPreparationTimesOutAndCanBeRefreshed() {
+        continueAfterFailure = false
+        let app = makeApp()
+        launchWithFreshLocationDecision(app)
+        respondToLocationPrompt("Allow While Using App")
+        let readiness = app.staticTexts["gpsReadiness"]
+        waitForLabel("GPS ready", on: readiness, timeout: 30)
+        waitForLabel("GPS idle", on: readiness, timeout: 130)
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        waitForLabel("GPS ready", on: readiness, timeout: 30)
+        waitForLabel("GPS idle", on: readiness, timeout: 130)
+
+        let refresh = app.buttons["Refresh GPS"]
+        XCTAssertTrue(refresh.isHittable)
+        refresh.tap()
+        waitForLabel("GPS ready", on: readiness, timeout: 30)
+    }
+}
+
+@MainActor
+extension RunSmokeTests {
+    private func verifyNextRunStartsFromZero(in app: XCUIApplication) {
+        startRun(app)
+        XCTAssertEqual(app.staticTexts["liveDistance"].label, "0.00 km")
+        app.buttons["End Run"].tap()
+        XCTAssertTrue(app.staticTexts["Run complete"].waitForExistence(timeout: 10))
+        app.buttons["Done"].tap()
+    }
+
+    private func verifySummaryConversions(in app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Run complete"].waitForExistence(timeout: 10))
+        let distance = app.staticTexts["summaryDistance"]
+        let duration = app.staticTexts["summaryElapsed"].label
+        let average = app.staticTexts["summaryAverage"]
+        let metricDistance = distance.label
+        let speedAverage = average.label
+        XCTAssertTrue(metricDistance.hasSuffix(" km"))
+        XCTAssertTrue(speedAverage.hasSuffix(" km/h"))
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
+        capture("Summary", in: app)
+
+        openSettings(app)
+        choose("Miles", in: "settings.totalDistance", app: app)
+        choose("Pace", in: "settings.rateDirection", app: app)
+        choose("Minutes", in: "settings.rateTime", app: app)
+        closeSettings(app)
+        XCTAssertTrue(distance.label.hasSuffix(" mi"))
+        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
+        XCTAssertTrue(average.label.hasSuffix("/km"))
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "6:13/km")
+
+        openSettings(app)
+        choose("Kilometers", in: "settings.totalDistance", app: app)
+        choose("Speed", in: "settings.rateDirection", app: app)
+        closeSettings(app)
+        XCTAssertEqual(distance.label, metricDistance)
+        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
+        XCTAssertEqual(average.label, speedAverage)
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
     }
 }

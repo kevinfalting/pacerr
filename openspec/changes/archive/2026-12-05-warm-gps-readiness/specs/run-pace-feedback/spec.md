@@ -33,6 +33,12 @@ At startup, the app SHALL check device Location Services, location authorization
 - **AND** the runner can navigate and configure Pacerr
 - **AND** the app offers an Open Settings action for denied or approximate access where available and provides steps for device-wide settings or restrictions where applicable
 
+#### Scenario: Relaunch after denying location access
+- **WHEN** Pacerr launches with Location Services enabled and location access already denied
+- **THEN** Pacerr shows a dismissible reminder with an Open iPhone Settings action once during that launch
+- **AND** dismissing the reminder leaves setup and Pacerr Settings accessible with Start Run disabled
+- **AND** returning from iPhone Settings in the same launch does not show the reminder again
+
 #### Scenario: Return from iOS Settings
 - **WHEN** the runner returns to Pacerr after enabling Location Services and precise access
 - **THEN** Start Run becomes available and foreground location preparation begins
@@ -43,7 +49,7 @@ At startup, the app SHALL check device Location Services, location authorization
 
 #### Scenario: Lose precise access during a run
 - **WHEN** precise location access is lost during an active run
-- **THEN** location requests stop and pace feedback becomes unavailable
+- **THEN** location requests stop and the pace display explains which location setting must change before feedback can return
 - **AND** accrued distance, elapsed time, and the ability to end the run are preserved
 - **AND** the elapsed timer continues and a new segment is required after precise access returns, with no distance added across the interruption
 
@@ -129,7 +135,7 @@ The app SHALL compare measured progress with the distance implied by the target 
 - **THEN** the pace comparison continues from its original pace start once reliable feedback resumes
 
 ### Requirement: Make pace gap glanceable
-During a run with available pace feedback, the primary display SHALL show one large signed number in the selected gap unit, with a green background for a positive or zero gap and a red background for a negative gap. When pace feedback is unavailable, the primary display SHALL show a waiting message on a neutral background.
+During a run with available pace feedback, the primary display SHALL show one large signed number in the selected gap unit, with a green background for a positive or zero gap and a red background for a negative gap. While a run has precise access but lacks a usable segment, the primary display SHALL show a waiting message on a neutral background. If permissions prevent pace feedback, it SHALL instead explain how to restore access.
 
 #### Scenario: Display positive gap
 - **WHEN** the displayed pace gap is positive
@@ -146,6 +152,11 @@ During a run with available pace feedback, the primary display SHALL show one la
 #### Scenario: Ready GPS before the first pace reading
 - **WHEN** a runner starts after warm-up and has a fresh in-run fix but no accepted in-run segment
 - **THEN** the indicator shows GPS ready while the primary display shows the neutral waiting message
+
+#### Scenario: Precise Location is disabled during a run
+- **WHEN** Precise Location is off during an active run
+- **THEN** the primary display explains that pace feedback requires Precise Location and offers the iPhone Settings shortcut
+- **AND** when precise access returns, the display can show the waiting state until another usable segment arrives
 
 #### Scenario: Gap unit changes while pace is unavailable
 - **WHEN** the runner changes the selected gap unit before a pace reading is available

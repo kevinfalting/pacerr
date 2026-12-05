@@ -32,7 +32,9 @@ private struct RunScreen: View {
     let openSettings: () -> Void
 
     @StateObject private var tracker = RunTracker()
+    @State private var showsLocationReminder = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
 
     private let pageBackground = Color(red: 0.95, green: 0.96, blue: 0.93)
@@ -45,6 +47,7 @@ private struct RunScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             screenHeader
+            GPSReadinessView(tracker: tracker)
             if let summary = tracker.completedSummary {
                 summaryView(summary)
             } else if tracker.isRunning {
@@ -58,6 +61,40 @@ private struct RunScreen: View {
                 .ignoresSafeArea()
         }
         .preferredColorScheme(tracker.isRunning ? .dark : .light)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            #if DEBUG
+                RunDiagnostics.record("scene_phase state=\(phase)")
+            #endif
+            tracker.setForeground(phase == .active)
+        }
+        .onChange(of: tracker.startupAccess) { _, access in
+            if access == .denied {
+                showsLocationReminder = true
+                #if DEBUG
+                    RunDiagnostics.record("location_recovery_reminder")
+                #endif
+            }
+        }
+        .alert("Location Access Is Off", isPresented: $showsLocationReminder) {
+            Button("Open iPhone Settings") { openURL.openPacerrSettings() }
+            Button("Not Now", role: .cancel) { showsLocationReminder = false }
+        } message: {
+            Text(
+                "Allow location while using Pacerr and turn on Precise Location to start a pace run."
+            )
+        }
+        #if DEBUG
+        .onReceive(NotificationCenter.default
+            .publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification))
+        { _ in
+            RunDiagnostics.record("protected_data_unavailable")
+        }
+        .onReceive(NotificationCenter.default
+            .publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification))
+        { _ in
+            RunDiagnostics.record("protected_data_available")
+        }
+        #endif
     }
 
     private var screenHeader: some View {
@@ -103,33 +140,12 @@ private struct RunScreen: View {
                 }
                 .padding(16)
                 .background(.white, in: RoundedRectangle(cornerRadius: 20))
-                if let message = tracker.locationMessage {
-                    Text(message)
-                        .font(.callout)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Color(red: 0.53, green: 0.25, blue: 0.04))
-                }
                 startRunButton
-                locationNotice
+                LocationPermissionNotice(access: tracker.access)
             }
             .padding(20)
         }
         .background(pageBackground.ignoresSafeArea())
-    }
-
-    @ViewBuilder
-    private var locationNotice: some View {
-        Text(
-            """
-            Pacerr uses precise location during your run, including while the screen is locked. \
-            Location is processed on this iPhone and tracking stops when you end the run.
-            """
-        )
-        .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
-        if tracker.authorization == .denied || tracker.authorization == .restricted {
-            Button("Open iPhone Settings", action: openLocationSettings)
-                .frame(minHeight: 44)
-        }
     }
 
     private var startRunButton: some View {
@@ -141,6 +157,7 @@ private struct RunScreen: View {
                 .font(.headline).frame(maxWidth: .infinity).padding(18)
         }
         .buttonStyle(.borderedProminent).tint(actionColor)
+        .disabled(!tracker.canStart)
     }
 
     private func summaryView(_ summary: RunSummary) -> some View {
@@ -194,12 +211,6 @@ private struct RunScreen: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 18))
     }
 
-    private func openLocationSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            openURL(url)
-        }
-    }
-
     private func summaryRow(_ title: String, _ value: String, id: String) -> some View {
         let label = Text(title).foregroundStyle(.secondary)
         let reading = Text(value).fontWeight(.semibold).accessibilityIdentifier(id)
@@ -238,7 +249,7 @@ private struct ActiveRunView: View {
     }
 
     private var liveGap: Int? {
-        tracker.hasReliableLocation ? settings.gapUnit.roundedGap(fromFeet: tracker.displayedGapFeet) : nil
+        tracker.displayedGapFeet.flatMap { settings.gapUnit.roundedGap(fromFeet: $0) }
     }
 
     var body: some View {
@@ -283,22 +294,33 @@ private struct ActiveRunView: View {
         .padding(.bottom, 12)
     }
 
+    @ViewBuilder
     private var gapDisplay: some View {
-        VStack(spacing: 4) {
-            Text(gapDirection).font(.headline).tracking(4)
-            Text(gapText)
-                .font(.system(size: min(gapSize, 140), weight: .bold, design: .rounded).monospacedDigit())
-                .minimumScaleFactor(0.35)
-                .lineLimit(1)
-                .accessibilityLabel("Pace gap")
-                .accessibilityValue(gapText)
-            Text(gapUnitLabel).font(.headline).tracking(4)
-                .accessibilityIdentifier("liveGapUnit")
-            if let message = tracker.locationMessage {
-                Text(message).font(.callout).padding(.top, 12)
+        if let liveGap {
+            VStack(spacing: 4) {
+                Text(gapDirection(liveGap)).font(.headline).tracking(4)
+                let gapText = gapText(liveGap)
+                Text(gapText)
+                    .font(.system(size: min(gapSize, 140), weight: .bold, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.35)
+                    .lineLimit(1)
+                    .accessibilityLabel("Pace gap")
+                    .accessibilityValue(gapText)
+                Text(settings.gapUnit.rawValue.uppercased()).font(.headline).tracking(4)
+                    .accessibilityIdentifier("liveGapUnit")
             }
+            .multilineTextAlignment(.center)
+        } else if tracker.access == .precise {
+            Text("Waiting for pace")
+                .font(.title.bold())
+                .multilineTextAlignment(.center)
+        } else {
+            VStack(spacing: 8) {
+                Text("Pace unavailable").font(.title.bold())
+                LocationPermissionNotice(access: tracker.access)
+            }
+            .multilineTextAlignment(.center)
         }
-        .multilineTextAlignment(.center)
     }
 
     private var runMetrics: some View {
@@ -317,26 +339,16 @@ private struct ActiveRunView: View {
         .font(.subheadline.weight(.semibold))
     }
 
-    private var gapDirection: String {
-        guard let liveGap else {
-            return "GPS SIGNAL"
-        }
-        if liveGap == 0 {
+    private func gapDirection(_ gap: Int) -> String {
+        if gap == 0 {
             return "ON TARGET"
         }
-        return liveGap > 0 ? "AHEAD" : "BEHIND"
+        return gap > 0 ? "AHEAD" : "BEHIND"
     }
 
-    private var gapText: String {
-        guard let liveGap else {
-            return "—"
-        }
-        let number = liveGap.formatted(.number.grouping(.never).locale(locale))
-        return liveGap > 0 ? "+\(number)" : number
-    }
-
-    private var gapUnitLabel: String {
-        liveGap == nil ? "WAITING" : settings.gapUnit.rawValue.uppercased()
+    private func gapText(_ gap: Int) -> String {
+        let number = gap.formatted(.number.grouping(.never).locale(locale))
+        return gap > 0 ? "+\(number)" : number
     }
 
     private var liveDistance: some View {

@@ -17,6 +17,6 @@
 		<key>UIImageRespectsSafeAreaInsets</key><true/>
 	</dict>
 	<key>UIBackgroundModes</key><array><string>location</string></array>
-	<key>NSLocationWhenInUseUsageDescription</key><string>Pacerr uses precise location during your run, even when the screen is locked, to measure distance and show your pace gap.</string>
+	<key>NSLocationWhenInUseUsageDescription</key><string>Pacerr uses precise location to get GPS ready while the app is open and to measure distance and pace during a run, including when the screen is locked.</string>
 </dict>
 </plist>

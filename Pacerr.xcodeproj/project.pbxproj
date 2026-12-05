@@ -17,6 +17,9 @@
 		B00000000000000000000066 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002B /* PrivacyInfo.xcprivacy */; };
 		B0000000000000000000006A /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002A /* AppSettings.swift */; };
 		B0000000000000000000006B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000036 /* SettingsView.swift */; };
+		B0000000000000000000006C /* RunMeasurements.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000037 /* RunMeasurements.swift */; };
+		B0000000000000000000006D /* GPSReadinessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000038 /* GPSReadinessView.swift */; };
+		B0000000000000000000006E /* RunDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000039 /* RunDiagnostics.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +47,9 @@
 		B00000000000000000000041 /* PacerrUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PacerrUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0000000000000000000002A /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppSettings.swift; path = ../Shared/AppSettings.swift; sourceTree = "<group>"; };
 		B00000000000000000000036 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B00000000000000000000037 /* RunMeasurements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RunMeasurements.swift; path = ../Shared/RunMeasurements.swift; sourceTree = "<group>"; };
+		B00000000000000000000038 /* GPSReadinessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPSReadinessView.swift; sourceTree = "<group>"; };
+		B00000000000000000000039 /* RunDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunDiagnostics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,8 +87,11 @@
 			children = (
 				B00000000000000000000024 /* PacerrApp.swift */,
 				B00000000000000000000025 /* RunTracker.swift */,
+				B00000000000000000000039 /* RunDiagnostics.swift */,
+				B00000000000000000000038 /* GPSReadinessView.swift */,
 				B00000000000000000000026 /* Info.plist */,
 				B00000000000000000000028 /* PaceMath.swift */,
+				B00000000000000000000037 /* RunMeasurements.swift */,
 				B0000000000000000000002D /* RateFormat.swift */,
 				B0000000000000000000002A /* AppSettings.swift */,
 				B0000000000000000000002E /* RateEditor.swift */,
@@ -193,7 +202,10 @@
 			files = (
 				B00000000000000000000060 /* PacerrApp.swift in Sources */,
 				B00000000000000000000061 /* RunTracker.swift in Sources */,
+				B0000000000000000000006E /* RunDiagnostics.swift in Sources */,
+				B0000000000000000000006D /* GPSReadinessView.swift in Sources */,
 				B00000000000000000000063 /* PaceMath.swift in Sources */,
+				B0000000000000000000006C /* RunMeasurements.swift in Sources */,
 				B00000000000000000000067 /* RateFormat.swift in Sources */,
 				B0000000000000000000006A /* AppSettings.swift in Sources */,
 				B00000000000000000000068 /* RateEditor.swift in Sources */,
@@ -247,6 +259,7 @@
 				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "$(PACERR_DEBUG_DEVICE_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
