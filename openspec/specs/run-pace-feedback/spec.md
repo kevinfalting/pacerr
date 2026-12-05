@@ -7,7 +7,7 @@ Helps runners maintain a chosen pace during a continuous run by showing their di
 ## Requirements
 
 ### Requirement: Set a target pace
-The app SHALL let a runner set a target before starting a run using scroll wheels without typing. The runner SHALL be able to select time per distance or distance per time, using feet, meters, yards, miles, or kilometers and seconds, minutes, or hours. The wheels SHALL offer only positive whole values equivalent to 0.5 through 30 miles per hour. The app SHALL omit unit pairs with no such value. Speed SHALL use one wheel that displays whole numbers.
+The app SHALL let a runner set a target before starting a run using scroll wheels without typing. In Settings, the runner SHALL be able to select time per distance or distance per time, using feet, meters, yards, miles, or kilometers and seconds, minutes, or hours. The wheels SHALL offer only positive whole values equivalent to 0.5 through 30 miles per hour. The app SHALL omit unit pairs with no such value. Speed SHALL use one wheel that displays whole numbers.
 
 #### Scenario: Configure target pace
 - **WHEN** a runner sets a valid target pace using the scroll wheels
@@ -45,26 +45,26 @@ The app SHALL continuously compare measured run progress with the distance impli
 
 #### Scenario: Runner is ahead
 - **WHEN** the smoothed measured distance is greater than the distance implied by the target pace
-- **THEN** the displayed pace gap is a positive number of feet
+- **THEN** the displayed pace gap is a positive number in the selected gap unit
 
 #### Scenario: Runner is behind
 - **WHEN** the smoothed measured distance is less than the distance implied by the target pace
-- **THEN** the displayed pace gap is a negative number of feet
+- **THEN** the displayed pace gap is a negative number in the selected gap unit
 
 ### Requirement: Make pace gap glanceable
-During a run, the primary display SHALL show one large signed number in feet, with a green background for a positive gap and a red background for a negative gap.
+During a run, the primary display SHALL show one large signed number in the selected gap unit, with a green background for a positive gap and a red background for a negative gap.
 
 #### Scenario: Display positive gap
 - **WHEN** the displayed pace gap is positive
-- **THEN** the app shows the positive feet value and a green background
+- **THEN** the app shows the positive value in the selected gap unit and a green background
 
 #### Scenario: Display negative gap
 - **WHEN** the displayed pace gap is negative
-- **THEN** the app shows the negative feet value and a red background
+- **THEN** the app shows the negative value in the selected gap unit and a red background
 
 #### Scenario: Display on target
 - **WHEN** the displayed pace gap is zero
-- **THEN** the app shows zero feet on a green background
+- **THEN** the app shows zero in the selected gap unit on a green background
 
 ### Requirement: Support continuous runs without pause handling
 The MVP SHALL treat an active run as continuous and SHALL NOT provide pause or resume behavior.
@@ -74,11 +74,11 @@ The MVP SHALL treat an active run as continuous and SHALL NOT provide pause or r
 - **THEN** the app stops run tracking and does not offer pause or resume controls
 
 ### Requirement: Show post-run statistics
-After a run ends, the app SHALL show a run summary with distance, elapsed time, average pace, and target pace, and SHALL let the runner exit the run view to return to the app's main view.
+After a run ends, the app SHALL show a run summary with distance in the selected distance unit, elapsed time, average pace, and target pace, and SHALL let the runner exit the run view to return to the app's main view.
 
 #### Scenario: Review completed run
 - **WHEN** the runner ends a run
-- **THEN** the app presents the run summary with distance, elapsed time, average pace, and target pace
+- **THEN** the app presents the run summary with distance in the selected distance unit, elapsed time, average pace, and target pace
 
 #### Scenario: Exit completed run view
 - **WHEN** the runner exits the completed run view
@@ -135,8 +135,16 @@ The app SHALL restore the last displayed target, selected format, and units on l
 - **THEN** Pacerr keeps the runner's saved units and displayed target
 
 ### Requirement: Show target and average in the selected rate format
-The app SHALL present the active target and the completed run’s target and average using the rate format and units selected at the start of the run.
+The app SHALL present the active target and the completed run’s target and average using the current rate format and units. A display change SHALL preserve the actual target and recorded average for that run. The app SHALL display live total distance using the selected distance unit.
 
 #### Scenario: Review a run started with a speed target
-- **WHEN** a runner starts a run with a target in kilometers per hour and ends it with enough data to calculate an average
+- **WHEN** a runner starts a run with a target in kilometers per hour and ends it with enough data to calculate an average, without changing settings
 - **THEN** the active target and the summary’s target and average are shown in kilometers per hour
+
+#### Scenario: Reformat an active or completed run
+- **WHEN** a runner changes from minutes per mile to minutes per kilometer during an active run or from the run summary
+- **THEN** the applicable target and average labels use minutes per kilometer and refer to the same underlying rates as before
+
+#### Scenario: Change units without an available average
+- **WHEN** a runner changes the rate format for a summary with too little data to calculate an average
+- **THEN** the average remains unavailable in the new format
