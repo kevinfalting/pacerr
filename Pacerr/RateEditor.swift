@@ -2,10 +2,8 @@ import SwiftUI
 
 struct RateEditor: View {
     let target: RateTarget
-    let onFormatChange: (RateFormat) -> Void
     let onAmountChange: (Int) -> Void
 
-    @State private var showingFormat = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -16,133 +14,6 @@ struct RateEditor: View {
 
             RateWheels(target: target, onAmountChange: onAmountChange)
                 .id(target.format)
-
-            Divider()
-            formatButton
-        }
-        .sheet(isPresented: $showingFormat) {
-            RateFormatSheet(format: target.format, onApply: onFormatChange)
-        }
-    }
-
-    private var formatButton: some View {
-        Button {
-            showingFormat = true
-        } label: {
-            HStack(spacing: 8) {
-                ViewThatFits(in: .horizontal) {
-                    HStack {
-                        Text("Format").foregroundStyle(.secondary)
-                        Spacer()
-                        Text(target.format.unitName)
-                            .fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Format").foregroundStyle(.secondary)
-                        Text(target.format.unitName)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .font(.subheadline.weight(.medium))
-            .multilineTextAlignment(.leading)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Target format")
-        .accessibilityValue(target.format.unitName)
-    }
-}
-
-private struct RateFormatSheet: View {
-    @State private var format: RateFormat
-    let onApply: (RateFormat) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-
-    init(format: RateFormat, onApply: @escaping (RateFormat) -> Void) {
-        _format = State(initialValue: format)
-        self.onApply = onApply
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Picker("Measure", selection: adjustingFormat(\.direction)) {
-                        Text("Pace").tag(RateDirection.pace)
-                        Text("Speed").tag(RateDirection.speed)
-                    }
-                    .pickerStyle(.segmented)
-                }
-                Section {
-                    if format.direction == .pace {
-                        timeUnit
-                        distanceUnit
-                    } else {
-                        distanceUnit
-                        timeUnit
-                    }
-                } header: {
-                    Text(format.unitName)
-                        .textCase(nil)
-                }
-            }
-            .navigationTitle("Target format")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { actions }
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var actions: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") { dismiss() }
-                .keyboardShortcut(.cancelAction)
-        }
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Done") {
-                onApply(format)
-                dismiss()
-            }
-            .keyboardShortcut(.defaultAction)
-        }
-    }
-
-    private var timeUnit: some View {
-        let times = format.supportedTimes
-        return Group {
-            if times.count == 1 {
-                LabeledContent("Time unit", value: format.time.rawValue.capitalized)
-            } else {
-                Picker("Time unit", selection: $format.time) {
-                    ForEach(times, id: \.self) { time in
-                        Text(time.rawValue.capitalized).tag(time)
-                    }
-                }
-            }
-        }
-    }
-
-    private var distanceUnit: some View {
-        Picker("Distance unit", selection: adjustingFormat(\.distance)) {
-            ForEach(RateDistance.allCases, id: \.self) { distance in
-                Text(distance.rawValue.capitalized).tag(distance)
-            }
-        }
-    }
-
-    private func adjustingFormat<Value>(_ key: WritableKeyPath<RateFormat, Value>) -> Binding<Value> {
-        Binding {
-            format[keyPath: key]
-        } set: { value in
-            var updated = format
-            updated[keyPath: key] = value
-            format = updated.supportedFormat
         }
     }
 }

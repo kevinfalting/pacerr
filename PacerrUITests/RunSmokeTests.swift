@@ -2,33 +2,254 @@ import XCTest
 
 final class RunSmokeTests: XCTestCase {
     @MainActor
-    func testFirstRunRequestsLocationAndShowsSummary() {
+    func testFirstRunRequestsLocationAndKeepsMeasurementsWhenSettingsChange() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = makeApp()
         app.resetAuthorizationStatus(for: .location)
         app.launch()
 
-        let start = app.buttons["Start Run"]
-        XCTAssertTrue(start.waitForExistence(timeout: 60))
-        if !start.isHittable {
-            app.swipeUp()
-        }
-        start.tap()
+        openSettings(app)
+        choose("Pace", in: "settings.rateDirection", app: app)
+        choose("Kilometers", in: "settings.rateDistance", app: app)
+        choose("Minutes", in: "settings.rateTime", app: app)
+        choose("Miles", in: "settings.totalDistance", app: app)
+        choose("Feet", in: "settings.paceGap", app: app)
+        capture("Settings", in: app)
+        closeSettings(app)
+        XCTAssertEqual(app.staticTexts["targetRate"].label, "6:13/km")
+        capture("Setup", in: app)
 
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let allowLocation = springboard.buttons["Allow While Using App"]
-        XCTAssertTrue(allowLocation.waitForExistence(timeout: 60), "Pacerr should request location on the first run.")
-        allowLocation.tap()
+        startRun(app)
+        respondToLocationPrompt("Allow While Using App")
+        let elapsed = app.staticTexts["liveElapsed"]
+        let gap = app.staticTexts["liveGapUnit"]
+        let target = app.staticTexts["liveTarget"]
+        XCTAssertTrue(app.buttons["End Run"].waitForExistence(timeout: 30))
+        waitForLabel("FEET", on: gap, timeout: 40)
+        XCTAssertEqual(target.label, "Target 6:13/km")
+        waitForNonzeroDistance(in: app, unit: "mi")
+        capture("Active Run", in: app)
+        let elapsedBeforeSettings = elapsedSeconds(elapsed.value as? String)
 
+        openSettings(app)
+        choose("Kilometers", in: "settings.totalDistance", app: app)
+        choose("Meters", in: "settings.paceGap", app: app)
+        choose("Speed", in: "settings.rateDirection", app: app)
+        closeSettings(app)
+
+        waitForLabel("METERS", on: gap, timeout: 15)
+        XCTAssertEqual(target.label, "Target ≈9.651 km/h")
+        XCTAssertGreaterThan(elapsedSeconds(elapsed.value as? String), elapsedBeforeSettings)
+        waitForNonzeroDistance(in: app, unit: "km")
+        capture("Active Run Metric", in: app)
+        app.buttons["End Run"].tap()
+
+        verifySummaryConversions(in: app)
+
+        app.buttons["Done"].tap()
+        XCTAssertEqual(app.staticTexts["targetRate"].label, "10 km/h")
+        app.terminate()
+        app.launch()
+        XCTAssertEqual(app.staticTexts["targetRate"].label, "10 km/h")
+        openSettings(app)
+        XCTAssertTrue(hasSelection("Kilometers", on: app.buttons["settings.totalDistance"]))
+        XCTAssertTrue(hasSelection("Meters", on: app.buttons["settings.paceGap"]))
+    }
+
+    @MainActor
+    private func verifySummaryConversions(in app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["Run complete"].waitForExistence(timeout: 10))
+        let distance = app.staticTexts["summaryDistance"]
+        let duration = app.staticTexts["summaryElapsed"].label
+        let average = app.staticTexts["summaryAverage"]
+        let metricDistance = distance.label
+        let speedAverage = average.label
+        XCTAssertTrue(metricDistance.hasSuffix(" km"))
+        XCTAssertTrue(speedAverage.hasSuffix(" km/h"))
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
+        capture("Summary", in: app)
+
+        openSettings(app)
+        choose("Miles", in: "settings.totalDistance", app: app)
+        choose("Pace", in: "settings.rateDirection", app: app)
+        choose("Minutes", in: "settings.rateTime", app: app)
+        closeSettings(app)
+        XCTAssertTrue(distance.label.hasSuffix(" mi"))
+        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
+        XCTAssertTrue(average.label.hasSuffix("/km"))
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "6:13/km")
+
+        openSettings(app)
+        choose("Kilometers", in: "settings.totalDistance", app: app)
+        choose("Speed", in: "settings.rateDirection", app: app)
+        closeSettings(app)
+        XCTAssertEqual(distance.label, metricDistance)
+        XCTAssertEqual(app.staticTexts["summaryElapsed"].label, duration)
+        XCTAssertEqual(average.label, speedAverage)
+        XCTAssertEqual(app.staticTexts["summaryTarget"].label, "≈9.651 km/h")
+    }
+
+    @MainActor
+    func testSettingsAndLocationShortcutAtLargestTextSize() throws {
+        continueAfterFailure = false
+        let app = makeApp()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+
+        let gear = app.buttons["appSettings"]
+        XCTAssertTrue(gear.waitForExistence(timeout: 30))
+        XCTAssertEqual(gear.label, "Settings")
+        XCTAssertGreaterThanOrEqual(gear.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(gear.frame.height, 44)
+        openSettings(app)
+        try app.performAccessibilityAudit(for: [.hitRegion, .sufficientElementDescription])
+        choose("Kilometers", in: "settings.totalDistance", app: app)
+        capture("Settings Accessibility Text", in: app)
+        closeSettings(app)
+
+        startRun(app)
+        respondToLocationPrompt("Don’t Allow")
+        let systemSettings = app.buttons["Open iPhone Settings"]
+        reveal(systemSettings, in: app)
+        XCTAssertTrue(systemSettings.isHittable)
+        XCTAssertTrue(gear.isHittable)
+        capture("Location Shortcut Accessibility Text", in: app)
+        openSettings(app)
+        XCTAssertTrue(app.navigationBars["Settings"].exists)
+        verifyLargeTextRun(in: app)
+    }
+
+    @MainActor
+    private func verifyLargeTextRun(in app: XCUIApplication) {
+        app.resetAuthorizationStatus(for: .location)
+        app.terminate()
+        app.launch()
+        let setupTarget = app.staticTexts["targetRate"].label
+        startRun(app)
+        respondToLocationPrompt("Allow While Using App")
         let end = app.buttons["End Run"]
         XCTAssertTrue(end.waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts["FEET"].waitForExistence(timeout: 40))
+        XCTAssertTrue(end.isHittable)
+        XCTAssertEqual(app.staticTexts["liveTarget"].label, "Target \(setupTarget)")
+        waitForNonzeroDistance(in: app, unit: "km")
+        capture("Active Run Accessibility Text", in: app)
+        openSettings(app)
+        closeSettings(app)
+        XCTAssertTrue(end.isHittable)
         end.tap()
 
         XCTAssertTrue(app.staticTexts["Run complete"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Distance"].exists)
-        XCTAssertTrue(app.staticTexts["Elapsed time"].exists)
-        app.buttons["Done"].tap()
-        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        capture("Summary Accessibility Text", in: app)
+        openSettings(app)
+        closeSettings(app)
+        let done = app.buttons["Done"]
+        reveal(done, in: app)
+        done.tap()
+        XCTAssertTrue(app.staticTexts["targetRate"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func makeApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        return app
+    }
+
+    @MainActor
+    private func startRun(_ app: XCUIApplication) {
+        let start = app.buttons["Start Run"]
+        XCTAssertTrue(start.waitForExistence(timeout: 60))
+        reveal(start, in: app)
+        start.tap()
+    }
+
+    @MainActor
+    private func respondToLocationPrompt(_ title: String) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let response = springboard.buttons[title]
+        XCTAssertTrue(response.waitForExistence(timeout: 60), "Pacerr should request location on the first run.")
+        response.tap()
+    }
+
+    @MainActor
+    private func openSettings(_ app: XCUIApplication) {
+        let settings = app.buttons["appSettings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func closeSettings(_ app: XCUIApplication) {
+        app.buttons["settings.close"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    private func hasSelection(_ choice: String, on control: XCUIElement) -> Bool {
+        (control.value as? String) == choice || control.label.hasSuffix(", \(choice)")
+    }
+
+    @MainActor
+    private func choose(_ choice: String, in identifier: String, app: XCUIApplication) {
+        let control = app.buttons[identifier]
+        reveal(control, in: app)
+        if hasSelection(choice, on: control) {
+            return
+        }
+        control.tap()
+        let item = app.buttons[choice]
+        XCTAssertTrue(item.waitForExistence(timeout: 10))
+        item.tap()
+        XCTAssertTrue(item.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(hasSelection(choice, on: control), "\(control.label) should show \(choice).")
+    }
+
+    @MainActor
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        // Scroll beside the target wheels so a swipe cannot edit the draft.
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.8))
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.3))
+        for _ in 0 ..< 5 {
+            if element.isHittable {
+                return
+            }
+            bottom.press(forDuration: 0.02, thenDragTo: top)
+        }
+        XCTAssertTrue(element.isHittable)
+    }
+
+    @MainActor
+    private func waitForLabel(_ label: String, on element: XCUIElement, timeout: TimeInterval) {
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", label),
+            object: element
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: timeout), .completed)
+    }
+
+    @MainActor
+    private func waitForNonzeroDistance(in app: XCUIApplication, unit: String) {
+        let matching = app.staticTexts.matching(
+            NSPredicate(
+                format: "identifier == 'liveDistance' AND label ENDSWITH %@ AND label != %@",
+                " \(unit)",
+                "0.00 \(unit)"
+            )
+        )
+        XCTAssertTrue(matching.firstMatch.waitForExistence(timeout: 25))
+    }
+
+    private func elapsedSeconds(_ text: String?) -> Int {
+        (text ?? "").split(separator: ":").compactMap { Int($0) }.reduce(0) { $0 * 60 + $1 }
+    }
+
+    @MainActor
+    private func capture(_ name: String, in app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

@@ -149,6 +149,45 @@ struct RateFormat: Codable, Equatable, Hashable {
             return "\(hours):\(minutes):\(seconds)/\(distance.abbreviation)"
         }
     }
+
+    /// Live and recorded rates are independent of the next run's selectable wheel values.
+    func displayText(forSecondsPerMile reference: Double?, locale: Locale) -> String? {
+        guard let reference, reference.isFinite, reference > 0 else {
+            return nil
+        }
+        let value = units(forSecondsPerMile: reference)
+        guard value.isFinite, value > 0 else {
+            return nil
+        }
+
+        let speedUnit = distance == .miles && time == .hours ? "mph" : "\(distance.abbreviation)/\(time.abbreviation)"
+        let rounded = (value * 1_000).rounded() / 1_000
+        guard rounded > 0, let whole = Int(exactly: rounded.rounded(.down)) else {
+            let amount = direction == .pace ? value / Double(time.seconds) : value
+            let text = amount.formatted(.number.notation(.scientific).precision(.significantDigits(3)).locale(locale))
+            return "≈\(text) \(direction == .pace ? "\(time.abbreviation)/\(distance.abbreviation)" : speedUnit)"
+        }
+
+        let prefix = abs(value - rounded) > value.ulp * 8 ? "≈" : ""
+        let decimal = FloatingPointFormatStyle<Double>(locale: locale).precision(.fractionLength(0 ... 3))
+        if direction == .speed {
+            return "\(prefix)\(rounded.formatted(decimal)) \(speedUnit)"
+        }
+        if time == .seconds {
+            return "\(prefix)\(rounded.formatted(decimal)) s/\(distance.abbreviation)"
+        }
+
+        let integer = IntegerFormatStyle<Int>(locale: locale).grouping(.never)
+        let seconds = Double(whole % 60) + (rounded - Double(whole))
+        let padding = seconds < 10 ? 0.formatted(integer) : ""
+        let secondsText = padding + seconds.formatted(decimal)
+        if time == .minutes {
+            return "\(prefix)\((whole / 60).formatted(integer)):\(secondsText)/\(distance.abbreviation)"
+        }
+        let hours = (whole / 3_600).formatted(integer)
+        let minutes = (whole / 60 % 60).formatted(integer.precision(.integerLength(2)))
+        return "\(prefix)\(hours):\(minutes):\(secondsText)/\(distance.abbreviation)"
+    }
 }
 
 struct RateTarget: Codable, Equatable {
@@ -206,7 +245,7 @@ struct RateSelection: Codable, Equatable {
         referenceSecondsPerMile = edited.secondsPerMile
     }
 
-    static func load(from defaults: UserDefaults = .standard, locale: Locale = .current) -> Self {
+    static func saved(from defaults: UserDefaults) -> Self? {
         if let data = defaults.data(forKey: storageKey),
            let saved = try? JSONDecoder().decode(Self.self, from: data),
            saved.referenceSecondsPerMile.isFinite, saved.referenceSecondsPerMile > 0,
@@ -221,17 +260,21 @@ struct RateSelection: Codable, Equatable {
             )
         }
 
-        let legacy = defaults.object(forKey: legacyKey) as? Double
-        let validLegacy = legacy.flatMap { RateFormat.minutesPerMile.amount(forSecondsPerMile: $0) == nil ? nil : $0 }
-        let format = RateFormat.preferred(hasLegacyTarget: validLegacy != nil, locale: locale)
-        let reference = clampedReference(validLegacy ?? defaultSecondsPerMile)
-        guard let defaultTarget = convertedTarget(format: format, reference: reference) else {
+        guard let legacy = defaults.object(forKey: legacyKey) as? Double,
+              RateFormat.minutesPerMile.amount(forSecondsPerMile: legacy) != nil,
+              let legacyTarget = convertedTarget(format: .minutesPerMile, reference: legacy)
+        else {
+            return nil
+        }
+        return Self(target: legacyTarget, referenceSecondsPerMile: legacyTarget.secondsPerMile)
+    }
+
+    static func initial(locale: Locale) -> Self {
+        let format = RateFormat.preferred(hasLegacyTarget: false, locale: locale)
+        guard let defaultTarget = convertedTarget(format: format, reference: defaultSecondsPerMile) else {
             preconditionFailure("The default pace format must support the selected reference pace.")
         }
-        return Self(
-            target: defaultTarget,
-            referenceSecondsPerMile: validLegacy == nil ? reference : defaultTarget.secondsPerMile
-        )
+        return Self(target: defaultTarget, referenceSecondsPerMile: defaultSecondsPerMile)
     }
 
     private static func clampedReference(_ reference: Double) -> Double {
@@ -245,17 +288,6 @@ struct RateSelection: Codable, Equatable {
             return nil
         }
         return RateTarget(format: format, amount: min(max(amount, range.lowerBound), range.upperBound))
-    }
-
-    func save(to defaults: UserDefaults = .standard) {
-        guard let data = try? JSONEncoder().encode(self) else {
-            return
-        }
-        defaults.set(data, forKey: Self.storageKey)
-        let legacyAmount = target.secondsPerMile.rounded(.toNearestOrAwayFromZero)
-        if (1 ... 5_999).contains(legacyAmount) {
-            defaults.set(legacyAmount, forKey: Self.legacyKey)
-        }
     }
 }
 

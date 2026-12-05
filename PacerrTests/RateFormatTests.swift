@@ -72,4 +72,33 @@ final class RateFormatTests: XCTestCase {
         XCTAssertNil(perFoot.amount(forSecondsPerMile: .infinity))
         XCTAssertNil(perFoot.amount(forSecondsPerMile: -1))
     }
+
+    func testRunRatesReformatFromTheSameReferenceWithoutWheelRounding() {
+        let locale = Locale(identifier: "en_US")
+        let pace = RateFormat.minutesPerMile
+        let metric = RateFormat(direction: .pace, distance: .kilometers, time: .minutes)
+        let speed = RateFormat(direction: .speed, distance: .miles, time: .hours)
+        XCTAssertEqual(pace.displayText(forSecondsPerMile: 600, locale: locale), "10:00/mi")
+        XCTAssertEqual(metric.displayText(forSecondsPerMile: 600, locale: locale), "≈6:12.823/km")
+        XCTAssertEqual(speed.displayText(forSecondsPerMile: 541, locale: locale), "≈6.654 mph")
+        XCTAssertEqual(speed.displayText(forSecondsPerMile: 600, locale: locale), "6 mph")
+        XCTAssertEqual(pace.displayText(forSecondsPerMile: 600, locale: locale), "10:00/mi")
+        XCTAssertNil(metric.displayText(forSecondsPerMile: nil, locale: locale))
+        XCTAssertNil(metric.displayText(forSecondsPerMile: 0, locale: locale))
+        XCTAssertNil(speed.displayText(forSecondsPerMile: .infinity, locale: locale))
+    }
+
+    func testGapAndDistanceRenderInChosenUnitsFromTheOriginalMeasurement() {
+        let locale = Locale(identifier: "en_US")
+        let meters = PaceMath.metersPerMile
+        XCTAssertEqual(RunDistanceUnit.miles.text(forMeters: meters, locale: locale), "1.00 mi")
+        XCTAssertEqual(RunDistanceUnit.kilometers.text(forMeters: meters, locale: locale), "1.61 km")
+        XCTAssertEqual(RunDistanceUnit.miles.text(forMeters: meters, locale: locale), "1.00 mi")
+        XCTAssertEqual(PaceGapUnit.feet.roundedGap(fromFeet: -1.3), -1)
+        XCTAssertEqual(PaceGapUnit.meters.roundedGap(fromFeet: -1.3), 0)
+        XCTAssertEqual(PaceGapUnit.meters.roundedGap(fromFeet: -3.3), -1)
+        XCTAssertEqual(PaceGapUnit.meters.roundedGap(fromFeet: 3.3), 1)
+        XCTAssertEqual(PaceGapUnit.feet.roundedGap(fromFeet: -0.4), 0)
+        XCTAssertNil(PaceGapUnit.feet.roundedGap(fromFeet: .nan))
+    }
 }

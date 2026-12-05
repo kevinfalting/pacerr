@@ -25,7 +25,7 @@ final class RateSelectionTests: XCTestCase {
         XCTAssertEqual(selection.target.amount, 450)
     }
 
-    func testRelaunchRestoresDisplayedTargetAndConversionReferenceAcrossDeviceChanges() throws {
+    func testMigratingSavedFormatRestoresDisplayedTargetAndConversionReference() throws {
         let name = "PacerrTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -34,10 +34,10 @@ final class RateSelectionTests: XCTestCase {
         let original = 485.0
         let rounded = try XCTUnwrap(RateTarget(format: metric, reference: original))
         let selection = RateSelection(target: rounded, referenceSecondsPerMile: original)
-        selection.save(to: defaults)
+        try defaults.set(JSONEncoder().encode(selection), forKey: "targetRateSelection")
 
         let reopened = try XCTUnwrap(UserDefaults(suiteName: name))
-        let restored = RateSelection.load(from: reopened, locale: Locale(identifier: "en_US"))
+        let restored = AppSettings.load(from: reopened, locale: Locale(identifier: "en_US")).rateSelection
         XCTAssertEqual(restored.target.amount, 301)
         XCTAssertEqual(restored, selection)
         XCTAssertEqual(RateFormat.minutesPerMile.amount(forSecondsPerMile: restored.referenceSecondsPerMile), 485)
@@ -49,7 +49,7 @@ final class RateSelectionTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: name) }
         defaults.set(485.0, forKey: "targetPaceSecondsPerMile")
 
-        let restored = RateSelection.load(from: defaults, locale: Locale(identifier: "fr_FR"))
+        let restored = AppSettings.load(from: defaults, locale: Locale(identifier: "fr_FR")).rateSelection
         XCTAssertEqual(restored.target.format, .minutesPerMile)
         XCTAssertEqual(restored.target.amount, 485)
         XCTAssertEqual(restored.target.secondsPerMile, 485)
@@ -75,7 +75,7 @@ final class RateSelectionTests: XCTestCase {
         ]
         for expected in cases {
             let locale = Locale(identifier: expected.identifier)
-            let selection = RateSelection.load(from: defaults, locale: locale)
+            let selection = AppSettings.load(from: defaults, locale: locale).rateSelection
             XCTAssertEqual(
                 selection.target.format,
                 RateFormat(direction: .pace, distance: expected.distance, time: .minutes)
@@ -93,9 +93,10 @@ final class RateSelectionTests: XCTestCase {
 
         let milesPerSecond = RateFormat(direction: .speed, distance: .miles, time: .seconds)
         let oldTarget = try XCTUnwrap(RateTarget(format: milesPerSecond, amount: 1))
-        RateSelection(target: oldTarget, referenceSecondsPerMile: oldTarget.secondsPerMile).save(to: defaults)
+        let oldSelection = RateSelection(target: oldTarget, referenceSecondsPerMile: oldTarget.secondsPerMile)
+        try defaults.set(JSONEncoder().encode(oldSelection), forKey: "targetRateSelection")
 
-        let restored = RateSelection.load(from: defaults)
+        let restored = AppSettings.load(from: defaults).rateSelection
         XCTAssertEqual(restored.target.format.time, .hours)
         XCTAssertEqual(restored.target.amount, 30)
         XCTAssertEqual(restored.referenceSecondsPerMile, 120)
