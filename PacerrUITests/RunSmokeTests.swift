@@ -24,7 +24,6 @@ final class RunSmokeTests: XCTestCase {
         let elapsed = app.staticTexts["liveElapsed"]
         let gap = app.staticTexts["liveGapUnit"]
         let target = app.staticTexts["liveTarget"]
-        XCTAssertTrue(app.buttons["End Run"].waitForExistence(timeout: 30))
         waitForLabel("FEET", on: gap, timeout: 40)
         XCTAssertEqual(target.label, "Target 6:13/km")
         waitForNonzeroDistance(in: app, unit: "mi")
@@ -95,7 +94,6 @@ final class RunSmokeTests: XCTestCase {
         let setupTarget = app.staticTexts["targetRate"].label
         startRun(app)
         let end = app.buttons["End Run"]
-        XCTAssertTrue(end.waitForExistence(timeout: 30))
         XCTAssertTrue(end.isHittable)
         XCTAssertEqual(app.staticTexts["liveTarget"].label, "Target \(setupTarget)")
         waitForNonzeroDistance(in: app, unit: "km")
@@ -135,10 +133,12 @@ final class RunSmokeTests: XCTestCase {
     private func startRun(_ app: XCUIApplication) {
         let start = app.buttons["Start Run"]
         XCTAssertTrue(start.waitForExistence(timeout: 60))
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: start)
-        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 15), .completed)
+        // A single Simulator accessibility query can take up to 30 seconds.
+        // Let XCTest finish that query instead of interrupting it with a shorter outer wait.
+        XCTAssertTrue(start.wait(for: \.isEnabled, toEqual: true, timeout: 45), "Start Run should become enabled.")
         reveal(start, in: app)
         start.tap()
+        XCTAssertTrue(app.buttons["End Run"].waitForExistence(timeout: 30), "Tapping Start Run should start a run.")
     }
 
     @MainActor
