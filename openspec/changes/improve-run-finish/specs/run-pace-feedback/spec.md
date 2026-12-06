@@ -11,12 +11,12 @@ The active-run screen SHALL provide a plainly labeled, accessible End Run contro
 #### Scenario: Confirm ending a run
 - **WHEN** a runner confirms End Run
 - **THEN** the app finalizes the run once using measurements through confirmation
-- **AND** presents the completed-run summary
+- **AND** after successful completion presents the completed-run summary
 
 ## MODIFIED Requirements
 
 ### Requirement: Show post-run statistics
-After a run ends, the app SHALL lead with a text and accessibility-readable outcome against that run's original target. If an average is available, the outcome SHALL distinguish faster than target, on target, and slower than target and SHALL show how much faster or slower in the selected rate format when the rates differ. The comparison SHALL use the underlying rates, not their rounded display labels, and SHALL NOT change when the display format changes. If an average is unavailable, the summary SHALL say the comparison is unavailable. The app SHALL also show distance in the selected distance unit, elapsed time since Start Run, average pace, and target pace. Average pace SHALL use time since the first fix of the first accepted in-run distance segment when recorded distance is positive. The app SHALL let the runner exit the summary and return to the main view.
+When the app presents the completed-run summary, it SHALL lead with a text and accessibility-readable outcome against that run's original target. If an average is available, the outcome SHALL distinguish faster than target, on target, and slower than target and SHALL show how much faster or slower in the selected rate format when the rates differ. The comparison SHALL use the underlying rates, not their rounded display labels, and SHALL NOT change when the display format changes. If an average is unavailable, the summary SHALL say the comparison is unavailable. The app SHALL also show distance in the selected distance unit, elapsed time since Start Run, average pace, and target pace. Average pace SHALL use time since the first fix of the first accepted in-run distance segment when recorded distance is positive. The app SHALL let the runner exit the summary and return to the main view.
 
 #### Scenario: Review completed run
 - **WHEN** the runner ends a run
