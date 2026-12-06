@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Communicate live pace availability during a run
-The app SHALL visibly and accessibly distinguish waiting for the first pace reading, temporarily unavailable pace after feedback has started, and location access blocking feedback. The location-readiness indicator SHALL continue to distinguish a fresh usable fix from searching or an access limitation without implying a pace reading is available from a fix alone. The app SHALL hide the previous live pace gap when feedback is unavailable, including when the last usable fix expires without a new callback. The elapsed timer SHALL continue, and accumulated distance and the ability to end the run SHALL be preserved. Only a newly accepted in-run segment SHALL restore live pace, using the existing measurement and quality rules.
+The app SHALL visibly and accessibly distinguish first acquisition, interrupted pace, and blocked location access. The app SHALL hide stale pace without waiting for a callback. Elapsed time SHALL continue, and accrued distance and End Run SHALL be preserved. A fresh fix alone SHALL NOT restore live pace; a newly accepted in-run segment is required.
 
 #### Scenario: Ready before starting but still measuring
 - **WHEN** a runner starts after seeing GPS ready in setup and receives a fresh in-run fix without an accepted segment
