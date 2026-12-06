@@ -17,10 +17,28 @@ jobs:
     name: Validate OpenSpec
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      proposal_only: ${{ steps.scope.outputs.proposal_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - name: Detect proposal-only pull requests
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          proposal_only=false
+          # Pull requests check out a merge commit. Compare it with that event's
+          # base, so unrelated changes already on main do not affect the result.
+          # An unavailable base or diff error leaves the full checks enabled.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE_SHA" ]] &&
+             git diff --quiet --no-ext-diff --no-renames "$BASE_SHA" HEAD -- . ':(top,exclude,glob)openspec/changes/**'; then
+            proposal_only=true
+          fi
+          echo "proposal_only=$proposal_only" >> "$GITHUB_OUTPUT"
 
       - name: Install OpenSpec 2.2.0
         working-directory: ${{ runner.temp }}
@@ -42,6 +60,8 @@ jobs:
 
   checks:
     name: Tests, build, and lint
+    needs: openspec
+    if: ${{ !cancelled() && needs.openspec.outputs.proposal_only != 'true' }}
     runs-on: macos-26
     timeout-minutes: 30
     env:
