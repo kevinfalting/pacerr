@@ -18,28 +18,31 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      openspec_only: ${{ steps.scope.outputs.openspec_only }}
+      suite: ${{ steps.scope.outputs.suite }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect OpenSpec-only changes
+      - name: Choose CI suite
         id: scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          openspec_only=false
+          suite=full
           # Pull requests check out a merge commit. Compare it with that event's
           # base; pushes compare their previous tip with the new tip, including
           # all commits in a multi-commit push.
-          # An unavailable base or diff error leaves the full checks enabled.
+          # The full suite is the default. Only a non-empty OpenSpec-only diff
+          # can opt out; an unavailable base or diff error cannot claim it.
           if [[ -n "$BASE_SHA" ]] &&
-             git diff --quiet --no-ext-diff --no-renames "$BASE_SHA" HEAD -- . ':(top,exclude,glob)openspec/**'; then
-            openspec_only=true
+             git diff --quiet --no-ext-diff --no-renames "$BASE_SHA" HEAD -- . ':(top,exclude,glob)openspec/**' &&
+             changed=$(git diff --name-only --no-ext-diff --no-renames "$BASE_SHA" HEAD -- ':(top,glob)openspec/**') &&
+             [[ -n "$changed" ]]; then
+            suite=openspec
           fi
-          echo "openspec_only=$openspec_only" >> "$GITHUB_OUTPUT"
+          echo "suite=$suite" >> "$GITHUB_OUTPUT"
 
       - name: Install OpenSpec 2.2.0
         working-directory: ${{ runner.temp }}
@@ -62,7 +65,9 @@ jobs:
   checks:
     name: Tests, build, and lint
     needs: openspec
-    if: ${{ !cancelled() && needs.openspec.outputs.openspec_only != 'true' }}
+    # Future jobs run by default. Skip only for a named suite proven above;
+    # an absent output or failed classifier must not suppress the full suite.
+    if: ${{ !cancelled() && needs.openspec.outputs.suite != 'openspec' }}
     runs-on: macos-26
     timeout-minutes: 30
     env:
