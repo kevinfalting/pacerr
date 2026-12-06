@@ -13,14 +13,8 @@ The active-run screen SHALL provide a plainly labeled, accessible End Run contro
 - **THEN** the app finalizes the run once using measurements through confirmation
 - **AND** after successful completion presents the completed-run summary
 
-## MODIFIED Requirements
-
-### Requirement: Show post-run statistics
-When the app presents the completed-run summary, it SHALL lead with a text and accessibility-readable outcome against that run's original target. If an average is available, the outcome SHALL distinguish faster than target, on target, and slower than target and SHALL show how much faster or slower in the selected rate format when the rates differ. The comparison SHALL use the underlying rates, not their rounded display labels, and SHALL NOT change when the display format changes. If an average is unavailable, the summary SHALL say the comparison is unavailable. If rounding would display a nonzero difference as zero, the app SHALL communicate that the difference is smaller than the minimum display increment. The app SHALL also show distance in the selected distance unit, elapsed time since Start Run, average pace, and target pace. Average pace SHALL use time since the first fix of the first accepted in-run distance segment when recorded distance is positive. The app SHALL let the runner exit the summary and return to the main view.
-
-#### Scenario: Review completed run
-- **WHEN** the runner ends a run
-- **THEN** the app presents the run summary with distance in the selected distance unit, elapsed time, average pace, and target pace
+### Requirement: Lead completed-run summary with the target outcome
+The completed-run summary SHALL lead with a visible and accessible comparison of the measured average with the original target. It SHALL report faster than, on, or slower than target using underlying rates, and the difference in the selected rate format when nonzero. If rounding would show a nonzero difference as zero, it SHALL show a below-increment difference. If no average is available, the comparison SHALL say it is unavailable.
 
 #### Scenario: Review a measured result against the target
 - **WHEN** the runner ends a run with enough data to calculate an average
@@ -36,16 +30,6 @@ When the app presents the completed-run summary, it SHALL lead with a text and a
 - **THEN** the difference and detail rates use the selected format
 - **AND** the faster, on-target, or slower outcome remains unchanged
 
-#### Scenario: Review a run with a delayed GPS start
-- **WHEN** the runner ends a run after recording positive distance following a delay acquiring GPS
-- **THEN** average pace excludes the initial time before the first fix of the first accepted segment
-- **AND** elapsed time includes the delay
-
 #### Scenario: End without a usable distance segment
 - **WHEN** the runner ends the run before accepting a distance segment
-- **THEN** the summary shows zero distance and reports average pace as unavailable
-- **AND** the summary reports that target comparison is unavailable rather than inferring success or failure
-
-#### Scenario: Exit completed run view
-- **WHEN** the runner exits the completed run view
-- **THEN** the app returns to its main view
+- **THEN** the summary reports that target comparison is unavailable rather than inferring success or failure
