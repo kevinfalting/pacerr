@@ -1,3 +1,7 @@
+## Purpose
+
+Let runners decide when Pacerr saves completed workouts and recorded routes to Apple Health without affecting local run history.
+
 ## ADDED Requirements
 
 ### Requirement: Choose when to save workouts to Apple Health
