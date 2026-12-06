@@ -8,6 +8,8 @@ Pacerr should work at a glance on the wrist, without requiring a runner to carry
 - Set a target, start an outdoor run, see the current pace and signed gap, and deliberately finish from the Watch. Use the same pacing rules as iPhone.
 - Keep tracking during an authorized active workout when the wrist lowers or the watch face returns. Make unavailable feedback and permission issues clear.
 
+- Make Watch applicability an explicit review decision on future features, favoring standalone parity for the running workflow without duplicating the phone UI.
+
 ## Capabilities
 
 ### New Capabilities

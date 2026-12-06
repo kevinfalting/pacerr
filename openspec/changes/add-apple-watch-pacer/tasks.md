@@ -8,4 +8,5 @@
 
 - [ ] 2.1 Implement on-watch setup, glanceable live feedback, deliberate finish, and results.
 - [ ] 2.2 Verify background continuity and pace accuracy on a physical GPS-capable Watch with the phone unreachable; test reduced wrist display, leaving and reopening the app, denied access, interrupted GPS, and finish.
-- [ ] 2.3 Verify smaller watch screens and VoiceOver; verify the iPhone build unchanged and confirm the combined archive contains the independently runnable Watch app.
+- [ ] 2.3 Document the Watch applicability decision in Pacerr’s OpenSpec review guidance for future features, including what works without a phone.
+- [ ] 2.4 Verify smaller watch screens and VoiceOver; verify the iPhone build unchanged and confirm the combined archive contains the independently runnable Watch app.

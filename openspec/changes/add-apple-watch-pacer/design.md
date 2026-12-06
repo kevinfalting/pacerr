@@ -16,6 +16,18 @@ Pacerr currently runs on iPhone with shared math and formatting, while location 
 - **Permissions are not consent to export.** Request only permissions needed for the live Watch feature and explain what they enable. A live system workout session is distinct from explicitly saving an app-authored workout or route to Apple Health. No Pacerr write of a finalized Health workout or route without a separate, explicit save policy. If platform authorization blocks the intended session, explain the blocker rather than silently falling back to phone tracking.
 - **Finish from the Watch.** End the session once after confirmation and show measured stats from the same run. Handle a competing workout or session interruption without claiming a completed or fully tracked run if that is not true. Do not start a second Pacerr recording on iPhone. Cross-device history or state transfer remains a separate proposal.
 
+## Watch applicability in future proposals
+
+Every Pacerr feature proposal should record a Watch decision: **Watch at launch**, **adapt for Watch**, **phone only**, or **defer on Watch**, with a short reason. Default toward covering features needed before, during, and immediately after a run on the Watch, without requiring the same UI or copying every setting onto a small screen. For any Watch scope, say what works with the phone unreachable, where necessary choices can be made on the Watch, and what can wait until reconnecting.
+
+| Feature area | Starting point for review |
+| --- | --- |
+| Core target, GPS status, pace gap, and safe finish | Full standalone Watch behavior in the first slice |
+| Mid-run target adjustment, usable feedback, and past results | Strong Watch candidates; review wrist-first controls and standalone behavior in their own scope |
+| Route file sharing, bulk management, and detailed appearance or configuration | Prefer phone when it is the better interface; don't make the phone a requirement for the on-watch pacing loop |
+
+Record exceptions explicitly. This review convention doesn't automatically expand any existing proposal into an implementation commitment.
+
 ## Risks / Trade-offs
 
 - watchOS controls sampling, background execution, and screen refresh. Validate wrist-down, app-background, permission changes, and recovery on a physical Watch while away from the phone. Do not promise live updates on a dimmed or locked display.
