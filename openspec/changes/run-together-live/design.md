@@ -1,0 +1,17 @@
+## Goals / Non-Goals
+
+**Goals:** Two runners on different networks can opt into the same private session, see a fresh pace signal from each other, and keep running normally when it is not available.
+
+**Non-goals:** Exact synchronized starts, race ranking, geographic proximity, maps, location sharing, ghost import, public matchmaking, remote run controls, and automatic rejoining after leaving.
+
+## Decisions
+
+- **Keep pacing local.** Each runner decides when to start and stop and owns their timer, route, and target. Compare only recent, usable pace derived from each runner's elapsed-time and cumulative-distance samples, never their locations or total lead across independently timed runs. The friend's signal is distinct from Pacerr's local ahead/behind target. Neither runner's delayed start changes the other run. Define and test a common pace window, freshness deadline, and reconnect behavior, without extrapolating from missing measurements.
+- **Agree on the peer before sharing.** A short-lived, one-use invite goes through the user's chosen existing sharing channel. Bind the encrypted connection to that invite and require each runner to agree before any progress is sent. Separate rendezvous, connection setup, and data transfer. A handshake service, if needed, can see limited connection metadata and must not receive run progress. Validate the design for invite forwarding, replay, and an unintended peer. Offer no public discovery, account, or contact upload.
+- **Exchange the minimum.** Use a versioned wire format with monotonic sequence and elapsed milliseconds, cumulative distance in a canonical unit, and measurement availability. A peer can derive recent pace from consecutive valid samples. No coordinates, absolute workout times, health samples, account IDs, personal names, or stored run IDs. Do not log or retain the friend's stream in history, diagnostics, or analytics. Stopping sharing cancels future sends without altering either local run.
+- **Prototype direct first, not direct at any cost.** [WebRTC data channels](https://www.rfc-editor.org/rfc/rfc8831.html) are a cross-platform candidate with encrypted transport; test invite binding as a separate security property. [TURN](https://www.rfc-editor.org/rfc/rfc8656.html) can relay when direct paths fail. The initial design uses no payload relay; an unsuccessful connection leaves solo mode available. Any future relay needs a separate product and privacy decision, explicit participant opt-in, encrypted payloads unreadable to the relay, limited metadata retention, and no Pacerr-operated data relay. No silent fallback to relaying or an Apple-only service.
+- **Watch applicability.** Standalone Watch pacing (#19) remains independent and usable without a phone. Start the interoperability prototype with iPhone and Android handsets. Consider a glanceable friend pace view on the Watch later; disclose any network or phone requirements for that view and do not claim phone-free Watch live sharing before proving it.
+
+## Release gate
+
+Test mixed iPhone/Android pairs on different cellular networks and Wi-Fi, including locked screens, network switching, backgrounding, GPS gaps, replayed data, and loss of either peer. Measure pace freshness and report connection success for direct-only mode; if real-device behavior cannot meet the live experience, narrow or defer the feature rather than promising reliable live sharing on all networks.
