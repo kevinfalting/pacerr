@@ -1,0 +1,11 @@
+## 1. Watch target and pacing core
+
+- [ ] 1.1 Add and configure the native watchOS target, documented deployment target and Xcode signing, Watch resources, and companion packaging without changing the iPhone minimum.
+- [ ] 1.2 Adapt the shared pacing core to Watch measurements and test signed gaps, units, pace start, and stale/reacquired fixes with fixtures.
+- [ ] 1.3 Wire authorized workout and location lifecycle, with permission, competing-session, and interruption handling and no implicit Health export.
+
+## 2. Watch UI and validation
+
+- [ ] 2.1 Implement on-watch setup, glanceable live feedback, deliberate finish, and results.
+- [ ] 2.2 Verify background continuity and pace accuracy on a physical GPS-capable Watch with the phone unreachable; test reduced wrist display, leaving and reopening the app, denied access, interrupted GPS, and finish.
+- [ ] 2.3 Verify smaller watch screens and VoiceOver; verify the iPhone build unchanged and confirm the combined archive contains the independently runnable Watch app.
