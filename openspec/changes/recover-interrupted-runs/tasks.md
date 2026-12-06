@@ -1,10 +1,12 @@
-## 1. Durable active-run checkpoints
+## 1. Persistence and History
 
-- [ ] 1.1 Add private, bounded checkpoints of coherent active-run measurements under a stable run ID.
-- [ ] 1.2 Reconcile active, interrupted, discarded, and already finalized runs, including failures before and after local history commit.
+- [ ] 1.1 Implement bounded atomic checkpoints, explicit Save for Later, and reconciliation by run ID.
+- [ ] 1.2 Add History status and Resume, Finish as Partial, and confirmed Discard for eligible unfinished recordings.
+- [ ] 1.3 Continue elapsed, distance, and target progress across explicit segments; require fresh measurements and preserve route gaps.
+- [ ] 1.4 Keep ordinary lock, in-session Training pause, and final End Run distinct; label segmented results and preserve history and export privacy.
 
-## 2. Recovery UI and verification
+## 2. Verification
 
-- [ ] 2.1 Offer Save Partial Run and Discard; label saved partials distinctly in history and results without exporting them automatically.
-- [ ] 2.2 Test forced termination, real session interruption, normal lock/background, missing GPS, repeat relaunch, history save failure, and a crash immediately after a successful save.
-- [ ] 2.3 Record measured checkpoint loss and write overhead on iPhone; document the standalone Watch adaptation and verify it on Watch when that version is implemented.
+- [ ] 2.1 On an iPhone, test battery loss/reboot, force quit, ordinary lock, deliberate stop, recovery later at a different location, and unavailable GPS.
+- [ ] 2.2 Test duplicate Resume taps, a different run already active, repeated interruptions, local write failures, stale checkpoints, and finalization of one History record.
+- [ ] 2.3 Measure the checkpoint loss window and overhead; verify standalone Watch recovery when implemented, without the iPhone nearby.
