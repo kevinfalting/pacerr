@@ -1,13 +1,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: Make pace gap glanceable
-During a run with available pace feedback, the primary display SHALL show one large signed number in the selected gap unit and a short visible status that indicates Ahead, On target, or Behind. These statuses SHALL describe the smoothed distance gap against the selected pace target and SHALL be available to assistive technology without requiring color. Status SHALL use distinct entry and exit thresholds around the target to resist small fluctuations while still responding when the gap crosses a departure threshold. The sign and magnitude of the numeric gap SHALL remain independent of that qualitative tolerance. While precise access is available but pace feedback is unavailable, the primary display SHALL show a neutral waiting message without a pace status or numeric gap. If permissions prevent feedback, it SHALL instead explain how to restore access.
+With pace feedback available, the primary display SHALL show the large signed gap in the selected unit and an accessible Ahead, On target, or Behind label that does not rely on color. The label SHALL use distinct entry and exit thresholds without altering the numeric gap. When pace is unavailable, the display SHALL replace the number and label with a neutral message appropriate to the current availability, including recovery guidance if permissions are missing.
 
-#### Scenario: Display a clearly positive gap
+#### Scenario: Display positive gap
 - **WHEN** an available smoothed gap reaches the Ahead threshold
 - **THEN** the app shows the positive value in the selected gap unit and identifies it as Ahead in text and through assistive technology
 
-#### Scenario: Display a clearly negative gap
+#### Scenario: Display negative gap
 - **WHEN** an available smoothed gap reaches the Behind threshold
 - **THEN** the app shows the negative value in the selected gap unit and identifies it as Behind in text and through assistive technology
 
