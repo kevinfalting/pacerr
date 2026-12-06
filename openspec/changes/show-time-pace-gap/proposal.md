@@ -1,10 +1,10 @@
 ## Why
 
-Distance ahead or behind is intuitive at a glance, but seconds are often more helpful when training for a timed goal. Let the runner choose without making the live view busier.
+Distance ahead or behind is intuitive at a glance, but seconds are often more helpful when training for a timed goal. Let the runner choose one value, or opt into seeing both, without making the default live view busier.
 
 ## What Changes
 
-- Add a Distance or Time preference for the single main Ahead/Behind value on the active run screen. Keep Distance as the default.
+- Add Distance, Time, or Both to the Ahead/Behind display preference. Keep Distance-only as the default; Both can favor either value or give them equal emphasis.
 - Format the existing measured gap as time at the current target pace. Do not change the underlying pacing calculation, pace target, or cue thresholds.
 - Apply the preference immediately during a run and persist it for later runs.
 
