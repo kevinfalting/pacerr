@@ -1,6 +1,6 @@
 ## Purpose
 
-Keep finished Pacerr runs and their recorded routes private, durable, and available for later review on the device.
+Keep finished Pacerr runs and their recorded routes private, durable, available offline, and portable through explicit backup and restore.
 
 ## ADDED Requirements
 
@@ -56,7 +56,7 @@ The app SHALL provide a Run History entry point on setup, show newest completed 
 
 ### Requirement: Keep saved history private and allow deletion
 
-Pacerr SHALL keep history and route coordinates in private app storage. Pacerr SHALL NOT transmit coordinates to a server or include them in diagnostics as part of this capability. A runner SHALL be able to confirm or cancel deletion of an individual saved run. Confirmed deletion SHALL remove the summary and associated route from the local history together.
+Pacerr SHALL keep history and route coordinates in private app storage. Pacerr SHALL NOT automatically upload coordinates or include them in diagnostics. A runner SHALL be able to confirm or cancel deletion of an individual saved run. Confirmed deletion SHALL remove the summary and associated route from the local history together.
 
 #### Scenario: Confirm deletion
 
@@ -68,3 +68,33 @@ Pacerr SHALL keep history and route coordinates in private app storage. Pacerr S
 
 - **WHEN** the runner cancels the confirmation
 - **THEN** both the run and its route remain available
+
+### Requirement: Preserve measured progress independently of the route
+
+Pacerr SHALL preserve an ordered elapsed-time and cumulative measured-distance timeline for completed runs with usable measurements, including coverage boundaries. It SHALL NOT fabricate progress across missing measurements or substitute geometry-derived distance for the originally recorded values.
+
+#### Scenario: Read progress without loading coordinates
+
+- **WHEN** a completed run with recorded measurements is reopened or exported
+- **THEN** its elapsed-distance timeline and coverage boundaries are available independently of the route
+- **AND** no missing interval is presented as measured
+
+### Requirement: Back up and restore history with a portable file
+
+Pacerr SHALL offer explicit offline export and import using a documented, versioned format independent of local database and platform. It SHALL preserve stable IDs, original targets and available target changes, timing, statistics, measured progress, and optional accepted GPS samples. It SHALL disclose sensitive contents before export.
+
+#### Scenario: Restore on another supported Pacerr platform
+
+- **WHEN** a runner opens a valid supported Pacerr backup on another device, including Android once available, and explicitly confirms import
+- **THEN** restored runs retain their original identities, statistics, targets, progress and recorded routes without requiring iCloud or any other account
+- **AND** restoring does not itself send the runs to a server or Apple Health
+
+#### Scenario: Re-import or encounter a different record with the same identity
+
+- **WHEN** an import includes a run whose stable identity is already in local history
+- **THEN** an identical run is not duplicated, and a conflicting record is reported without overwriting the saved run
+
+#### Scenario: Open an invalid or unsupported backup
+
+- **WHEN** a backup is malformed, exceeds documented safety bounds, or uses an unsupported format version
+- **THEN** Pacerr explains why the backup cannot be imported and leaves existing history unchanged
