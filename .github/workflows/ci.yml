@@ -69,7 +69,7 @@ jobs:
     # an absent output or failed classifier must not suppress the full suite.
     if: ${{ !cancelled() && needs.openspec.outputs.suite != 'openspec' }}
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     steps:
@@ -96,8 +96,24 @@ jobs:
         run: Scripts/check-app-privacy.sh "$RUNNER_TEMP/pacerr-app/Build/Products/Debug-iphonesimulator/Pacerr.app"
 
       - name: Run iOS Simulator smoke test
+        id: smoke
+        timeout-minutes: 30
         run: |
-          Scripts/test-simulator.sh "$RUNNER_TEMP/pacerr-ui" 2>&1 | tee "$RUNNER_TEMP/pacerr-ui.log"
+          {
+            xcodebuild -version
+            xcrun simctl list runtimes
+            Scripts/test-simulator.sh "$RUNNER_TEMP/pacerr-ui" "$RUNNER_TEMP/pacerr-ui.xcresult"
+          } 2>&1 | tee "$RUNNER_TEMP/pacerr-ui.log"
+
+      - name: Save Simulator failure diagnostics
+        if: ${{ !cancelled() && (steps.smoke.outcome == 'failure' || steps.smoke.outcome == 'cancelled') }}
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: pacerr-simulator-failure-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/pacerr-ui.log
+            ${{ runner.temp }}/pacerr-ui.xcresult
+          retention-days: 7
 
       - name: Install pinned lint tools
         working-directory: ${{ runner.temp }}
