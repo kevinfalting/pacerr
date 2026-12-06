@@ -1,22 +1,23 @@
 ## Why
 
-Pacerr started as a way to hold a target pace during an Air Force PT test. Optional, original service-inspired themes can acknowledge that origin and include every U.S. service branch without turning the app into a different pacing product.
+Pacerr started as a way to hold a target pace during an Air Force PT test. Original service themes can acknowledge that origin, while running-inspired themes give anyone a way to make the app their own. None should make the live run screen busier or harder to read.
 
 ## What Changes
 
-- Add one Appearance picker in Settings: Default, Air Force, Army, Coast Guard, Marine Corps, Navy, and Space Force, each previewable before selection.
-- Update decorative app accents and imagery plus the matching bundled iOS Home Screen icon. Keep Default available and the selected appearance on the device.
-- Use original Pacerr art and clearly present it as independent, not an official military app. Keep pacing, tracking, navigation, and readable status signals unchanged.
+- Add previewable Track Night, Trailhead, and Retro Stopwatch alongside Default and the six U.S. service themes: Air Force, Army, Coast Guard, Marine Corps, Navy, and Space Force.
+- Let runners pick a bundled Home Screen icon independently or explicitly choose Match Theme. The default remains the standard theme and primary icon.
+- Keep High Contrast free and independent of the theme and icon. Preserve the runner's configured ahead/behind colors, status labels, and run behavior.
+- Use original Pacerr imagery, with no official marks or implied affiliation. Store appearance choices on the device.
 
 ## Capabilities
 
 ### New Capabilities
-- `app-appearance`: Preview, apply, persist, and reset an optional appearance and matching icon.
+- `app-appearance`: Preview and apply a theme, independently choose or match an icon, and use high contrast with any theme.
 
 ### Modified Capabilities
 - None.
 
 ## Impact
 
-- Existing Settings gear, SwiftUI theme assets and previews, iOS alternate icon assets, and accessibility visual checks.
-- No GPS changes, accounts, downloads, system-wide settings, or change to the iOS minimum.
+- Existing Settings, local appearance preferences, SwiftUI assets and previews, iOS alternate icons, and accessibility checks.
+- No GPS changes, accounts, downloads, or change to the iOS minimum.
