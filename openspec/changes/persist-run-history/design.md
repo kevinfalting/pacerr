@@ -1,0 +1,23 @@
+## Context
+
+`RunTracker.end()` currently builds an in-memory `RunSummary`; `clearSummary()` drops it. `RunMeasurements` retains only the prior fix and pace-calculation state. The tracker already distinguishes preparation fixes from active-run fixes and uses a separate boundary when an interruption forces a new baseline.
+
+## Goals / Non-Goals
+
+**Goals:** Local-first completed-run history, an unchanged measurement contract, and a persistence format suitable for schema evolution.
+
+**Non-goals:** Changing the live GPS or pace algorithm, revising how End Run is triggered or how results are laid out, reconstructing old results, persisting in-progress runs across a process restart, maps, export, HealthKit, and any Pacerr-managed network transfer.
+
+## Decisions
+
+1. **Freeze and save once on finish.** Assign a UUID at run start. On finish, take a value snapshot of the target, times, metrics, and route and stop modifying it. Write the summary and any recorded route data as one local transaction before marking the run saved. Keep the pending snapshot on a failed save and retry with the same UUID, including when the first write's outcome is uncertain. Do not show a successful save while that snapshot is unsaved or let ordinary navigation discard it silently. A force-quit before a successful transaction is not guaranteed recoverable.
+2. **Store values, not labels.** Keep absolute start/end timestamps, monotonic elapsed seconds, canonical distance, exact original target and available average as numeric values, and an explicit unavailable state for missing pace. History reuses the completed results view and formats those values using current preferences, never the current target or newly calculated statistics.
+3. **Preserve the route used by the measurement policy.** Capture ordered accepted baseline and segment endpoint samples from the active-run path only, including timestamp, latitude, longitude, and horizontal accuracy. Keep continuity boundaries when measurements restart. Do not keep pre-run/post-run, rejected, or out-of-window fixes; do not invent a line crossing a known gap. A timer-only run may have a baseline but no measured segment.
+4. **Private local store.** Use an app-private, versioned store behind a narrow repository interface, with a local-only SwiftData configuration on the current iOS target as the preferred starting point. Keep identity independent of any database-generated ID. Query history summaries without loading route samples for every row. Use the app container’s data protection, and delete a run and its route in one operation after confirmation. No iCloud entitlements, Pacerr account, uploads, or logs with coordinates; OS-managed device backup policy is distinct from Pacerr sync.
+
+## Risks / Trade-offs
+
+- [Long route or slow disk stalls finishing] → Freeze a snapshot and perform the write off the UI's hot path; test a long route and a storage failure. Never report an incomplete save as success.
+- [Confusing unavailable and zero] → Preserve the original no-pace result and distinguish an optional route from distance.
+- [History becomes unbounded] → Load summaries independently of route payloads; provide intentional deletion rather than silent purging.
+- [Future iCloud deduplication] → Preserve the same UUID through retries and schema migrations; defer remote conflict and deletion rules to the iCloud proposal.
