@@ -1,0 +1,28 @@
+{
+  "format": "pacerr-run-history",
+  "version": 1,
+  "runs": [
+    {
+      "runId": "10000000-0000-4000-8000-000000000001",
+      "gpsObservations": [],
+      "runEvents": [
+        {
+          "sequence": 0,
+          "atUnixUs": 1796730000000000,
+          "elapsedUs": 0,
+          "kind": "start",
+          "payload": {
+            "target": null
+          }
+        },
+        {
+          "sequence": 1,
+          "atUnixUs": 1796730047000000,
+          "elapsedUs": 47000000,
+          "kind": "finish",
+          "payload": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "format": "pacerr-run-history",
+  "version": 1,
+  "runs": [
+    {
+      "runId": "10000000-0000-4000-8000-000000000002",
+      "gpsObservations": [
+        {
+          "sequence": 1,
+          "capturedAtUnixUs": 1796730001000000,
+          "receivedAtUnixUs": 1796730001000000,
+          "receivedElapsedUs": 1000000,
+          "latitudeDeg": 0,
+          "longitudeDeg": 0,
+          "horizontalAccuracyM": 4
+        },
+        {
+          "sequence": 3,
+          "capturedAtUnixUs": 1796730004000000,
+          "receivedAtUnixUs": 1796730005000000,
+          "receivedElapsedUs": 5000000,
+          "latitudeDeg": 0.0001,
+          "longitudeDeg": 0,
+          "horizontalAccuracyM": 5
+        },
+        {
+          "sequence": 4,
+          "capturedAtUnixUs": 1796730007000000,
+          "receivedAtUnixUs": 1796730007000000,
+          "receivedElapsedUs": 7000000,
+          "latitudeDeg": 0.0008,
+          "longitudeDeg": 0,
+          "horizontalAccuracyM": null
+        },
+        {
+          "sequence": 9,
+          "capturedAtUnixUs": 1796730029000000,
+          "receivedAtUnixUs": 1796730029000000,
+          "receivedElapsedUs": 29000000,
+          "latitudeDeg": 0.0009,
+          "longitudeDeg": 0,
+          "horizontalAccuracyM": 4
+        },
+        {
+          "sequence": 10,
+          "capturedAtUnixUs": 1796730032000000,
+          "receivedAtUnixUs": 1796730032000000,
+          "receivedElapsedUs": 32000000,
+          "latitudeDeg": 0.001,
+          "longitudeDeg": 0,
+          "horizontalAccuracyM": 4
+        }
+      ],
+      "runEvents": [
+        {
+          "sequence": 0,
+          "atUnixUs": 1796730000000000,
+          "elapsedUs": 0,
+          "kind": "start",
+          "payload": {
+            "target": {
+              "amount": 540,
+              "direction": "pace",
+              "distanceUnit": "miles",
+              "timeUnit": "minutes"
+            }
+          }
+        },
+        {
+          "sequence": 2,
+          "atUnixUs": 1796730005000000,
+          "elapsedUs": 5000000,
+          "kind": "targetChanged",
+          "payload": {
+            "target": {
+              "amount": 570,
+              "direction": "pace",
+              "distanceUnit": "miles",
+              "timeUnit": "minutes"
+            }
+          }
+        },
+        {
+          "sequence": 5,
+          "atUnixUs": 1796730008000000,
+          "elapsedUs": 8000000,
+          "kind": "pause",
+          "payload": {}
+        },
+        {
+          "sequence": 6,
+          "atUnixUs": 1796730012000000,
+          "elapsedUs": 12000000,
+          "kind": "locationAccessChanged",
+          "payload": {
+            "access": "unavailable"
+          }
+        },
+        {
+          "sequence": 7,
+          "atUnixUs": 1796730025000000,
+          "elapsedUs": 25000000,
+          "kind": "locationAccessChanged",
+          "payload": {
+            "access": "precise"
+          }
+        },
+        {
+          "sequence": 8,
+          "atUnixUs": 1796730027000000,
+          "elapsedUs": 27000000,
+          "kind": "resume",
+          "payload": {}
+        },
+        {
+          "sequence": 11,
+          "atUnixUs": 1796730040000000,
+          "elapsedUs": 40000000,
+          "kind": "finish",
+          "payload": {}
+        }
+      ]
+    }
+  ]
+}
