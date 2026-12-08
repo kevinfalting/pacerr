@@ -1,0 +1,15 @@
+## Context
+
+Normal pace feedback compares against a configured target rate. A past-run ghost compares against measured cumulative distance on a saved run at the same elapsed time. Because neither runner's location is needed by the comparison, the routes do not need to match. Terrain differences still affect how difficult the comparison feels.
+
+## Decisions
+
+- **Explicit reference and start.** Offer Race Past Run in eligible local history with a reference preview. Choosing it prepares the comparison rather than starting a run; the runner starts normally. Freeze the selected curve for that session. Elapsed zero is Start Run for both profiles, not first GPS lock, calendar time, or opening the screen. Clear the active comparison when that run ends; another run may select a reference in setup again.
+- **Route-free curve.** Use a platform-neutral v1 value: `version: 1`, positive `durationMs`, and ordered nonoverlapping `segments` of ordered samples containing nonnegative integer `elapsedMs` and cumulative `distanceMm`. Sample times are strictly increasing, bounded by duration, and relative to Start. Distance never decreases. Read the neutral elapsed-time and cumulative-distance trajectory persisted with local history (#9), including its recorded continuity boundaries. Do not reconstruct progress from raw GPS, trust a summary average, or rerun old locations through a newer measurement filter. Do not put coordinates, calendar timestamps, local run IDs, device IDs, or Health identifiers in the curve.
+- **Compare only what was measured.** Compare current measured cumulative distance at elapsed t with the reference distance at t. Linear interpolation is allowed only between two valid samples in the same supported segment; never interpolate across a gap or extrapolate. Require adequate coverage for a useful benchmark and suppress live comparison when the current run has no fresh usable measurement. GPS quality policy is unchanged. After the reference ends, show Ghost finished and continue normal tracking without inventing a comparison against a stationary ghost.
+- **Make the reference obvious.** Use a distinct, glanceable ghost panel labeled Past run, signed distance and text, in existing gap units. Preserve access to the existing target gap; never show two unlabeled signs or redefine the target gap. The exact layout can be reviewed on the PR, including a compact Watch view if supported.
+- **Local first; portable shape.** Use identical fixture inputs and expected results for planned iPhone and Android clients. Replay works offline from locally available data; future transfer, paid packaging, and sync are separate decisions. Adapt for the Watch only when it has the needed reference locally; do not require the phone in the middle of a run.
+
+## Risks / Trade-offs
+
+Past records may have totals but lack an elapsed/distance curve or trustworthy route-derived segments. Show why when unavailable rather than estimating from averages. If both sample streams are available, different hills or terrain still make this a pace benchmark, not a route or effort-adjusted comparison.
