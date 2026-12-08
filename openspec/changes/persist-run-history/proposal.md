@@ -1,25 +1,24 @@
 ## Why
 
-Pacerr holds a completed run in memory. Leaving its results screen or relaunching the app loses the result, and the app does not retain the route. Runners should be able to revisit what they ran even without a network connection or account.
+Pacerr currently loses completed results when the runner leaves the results screen. Runners should be able to revisit runs offline, and improvements to the measurement algorithm should apply to past runs without silently freezing old calculation errors.
 
 ## What Changes
 
-- Save each ended run durably on the device, including a timer-only result when no usable distance segment was recorded.
-- Store the original target and completed statistics, plus timestamped GPS route samples and quality metadata accepted during the active run. Keep location preparation out of history.
-- Add Run History so the runner can reopen completed results or delete an individual run and its route.
-- Give each run a stable identity and use a versioned data model independent of iCloud or the platform’s local database.
-- Offer explicit offline backup and restore through a documented Android-compatible Pacerr file, preserving complete records, routes, and measured progress.
+- Save the ordered GPS observations received during a run before the measurement algorithm filters them, plus the run's identity, timing, and explicit events such as target changes.
+- Use the same deterministic measurement engine for live input and replay. Calculate route, distance, average pace, splits, and progress from the saved inputs using the current rules, rather than persisting calculated results.
+- Add Run History so the runner can reopen or delete a run. Preserve runs with no usable GPS data.
+- Offer explicit offline backup and restore with a versioned, Android-compatible format that preserves inputs, not database internals or calculated statistics.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `run-history`: Offline storage, retrieval, and portable backup/restore of recorded runs.
+- `run-history`: Offline storage, replay, retrieval, and portable backup/restore of recorded runs.
 
 ### Modified Capabilities
 
-None. Existing live measurements and finish/results presentation continue to apply.
+None. Extract the existing measurement policy without changing its behavior as part of this proposal.
 
 ## Impact
 
-Affects the run-finalization flow, local persistence, and navigation from setup to history and saved results. Routes remain private unless the runner explicitly exports a backup. No automatic transfer, account, or telemetry is introduced. Automatic sync, GPX/activity sharing, maps, and interrupted-run recovery are separate.
+Affects the run-finalization flow, measurement implementation, local persistence, and History navigation. Precise location stays in private local storage unless explicitly exported. No account, automatic transfer, or telemetry. GPX, iCloud, Health, and unfinished-run recovery remain separate.
