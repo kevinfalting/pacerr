@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Save source inputs locally at finish
-Pacerr SHALL atomically save each ended run in exactly two logical tables keyed by the stable run UUID: GPS observations and timestamped run events. Start and Finish events SHALL carry the run boundaries, and Start SHALL carry the initial target intent. A shared sequence SHALL resolve replay order across tables. Pacerr SHALL NOT create a separate run or summary record. Both tables SHALL work without a network or account. It SHALL NOT persist derived results or inferred segment decisions. Observations SHALL preserve the timestamps, location data, quality metadata, and ordering needed for deterministic replay. Pacerr SHALL exclude observations outside active-run capture, including warm-up and cooldown.
+Pacerr SHALL save each ended run's original GPS observations and run events together, offline, with a stable identity. It SHALL preserve timing and order, retain in-run observations before measurement filtering, and exclude warm-up and cooldown observations. It SHALL NOT persist calculated results or inferred segments.
 
 #### Scenario: Finish a run offline without usable GPS
 - **WHEN** a runner ends a run offline without enough GPS data to measure distance
@@ -24,6 +24,11 @@ Pacerr SHALL use the same deterministic measurement engine for live input and hi
 - **WHEN** the same ordered inputs are measured live and replayed
 - **THEN** the measured route and statistics agree under the same rules, including with delayed callbacks or location interruptions
 
+#### Scenario: Replay a late fix and a target edit with matching delivery times
+- **GIVEN** a recorded target edit followed by the delivery of a fix captured before the edit
+- **WHEN** the run is replayed
+- **THEN** replay preserves the original input order and yields the same results as live measurement under the same rules
+
 #### Scenario: Reopen a run after a measurement improvement
 - **WHEN** the runner reopens history after the measurement engine changes
 - **THEN** results use the improved rules on the original inputs and may differ from the previous calculation
@@ -41,7 +46,7 @@ Pacerr SHALL offer a newest-first History list and empty state. A runner SHALL b
 
 #### Scenario: Open History
 - **WHEN** the runner opens a populated History list
-- **THEN** Pacerr lists completed runs from Finish events in descending timestamp order without loading GPS observations or replaying runs
+- **THEN** Pacerr lists completed runs newest first without waiting for their routes or statistics to be recalculated
 
 #### Scenario: Confirm or cancel deletion
 - **WHEN** the runner confirms deletion
