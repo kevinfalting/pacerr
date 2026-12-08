@@ -4,7 +4,7 @@ Pacerr currently loses completed results when the runner leaves the results scre
 
 ## What Changes
 
-- Save the ordered GPS observations received during a run before the measurement algorithm filters them, plus the run's identity, timing, and explicit events such as target changes.
+- Persist exactly two logical tables keyed by run UUID: GPS observations before filtering, and timestamped run events (including Start, Finish, and supported target changes). No separate run record.
 - Use the same deterministic measurement engine for live input and replay. Calculate route, distance, average pace, splits, and progress from the saved inputs using the current rules, rather than persisting calculated results.
 - Add Run History so the runner can reopen or delete a run. Preserve runs with no usable GPS data.
 - Offer explicit offline backup and restore with a versioned, Android-compatible format that preserves inputs, not database internals or calculated statistics.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Save source inputs locally at finish
-Pacerr SHALL atomically save each ended run's stable UUID, start/end timing, target intent, ordered in-run GPS observations and explicit run events, without a network or account. It SHALL NOT persist derived results or inferred segment decisions. Observations SHALL preserve the timestamps, location data, quality metadata, and ordering needed for deterministic replay. Pacerr SHALL exclude observations outside active-run capture, including warm-up and cooldown.
+Pacerr SHALL atomically save each ended run in exactly two logical tables keyed by the stable run UUID: GPS observations and timestamped run events. Start and Finish events SHALL carry the run boundaries, and Start SHALL carry the initial target intent. A shared sequence SHALL resolve replay order across tables. Pacerr SHALL NOT create a separate run or summary record. Both tables SHALL work without a network or account. It SHALL NOT persist derived results or inferred segment decisions. Observations SHALL preserve the timestamps, location data, quality metadata, and ordering needed for deterministic replay. Pacerr SHALL exclude observations outside active-run capture, including warm-up and cooldown.
 
 #### Scenario: Finish a run offline without usable GPS
 - **WHEN** a runner ends a run offline without enough GPS data to measure distance
@@ -41,7 +41,7 @@ Pacerr SHALL offer a newest-first History list and empty state. A runner SHALL b
 
 #### Scenario: Open History
 - **WHEN** the runner opens a populated History list
-- **THEN** Pacerr lists saved runs using lightweight metadata without eagerly loading or replaying every run's observations
+- **THEN** Pacerr lists completed runs from Finish events in descending timestamp order without loading GPS observations or replaying runs
 
 #### Scenario: Confirm or cancel deletion
 - **WHEN** the runner confirms deletion
