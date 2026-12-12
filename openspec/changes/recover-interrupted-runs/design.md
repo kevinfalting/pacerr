@@ -1,0 +1,12 @@
+## Goals / Non-Goals
+
+Recover the last coherent recording and allow the runner to add to it intentionally. Do not reconstruct missing data, resume automatically, reopen finalized workouts, or add a second active run.
+
+## Decisions
+
+- Use a stable run ID with bounded, atomic checkpoints of recorded elapsed time, measured distance and totals, the current target and prior edits, and accepted route segments. Persist intentional Save for Later before claiming success; do not rely on a termination callback. Measure the loss window and write overhead on hardware.
+- Model unfinished History entries as Interrupted or Saved for Later, with an explicit Resume action. Let the runner instead Finish as Partial or confirm Discard. Preserve the normal End Run action as final. If a session still exists when the runner returns from a normal lock or background, return to it rather than recovering or duplicating it. Cross-session Resume is distinct from Training mode Pause/Resume and does not add a Pause button to Continuous mode.
+- On explicit Resume, start a new segment under the same run ID. Carry forward the last recorded active elapsed time, cumulative measured distance and expected target progress. Use the last effective target, preserve its timeline, and start fresh location and pace baselines. Never join route points across the gap, reuse delayed fixes, or count unrecorded time or movement. Show live GPS-dependent values as unavailable until a new usable segment exists.
+- Keep segment timestamps and coverage breaks in local history (#9). Show recorded active time prominently and label any wall-clock span separately. Do not depict gaps as zeros, route shortcuts, uninterrupted race or PT timing, or comparable ghost splits. Show incomplete or segmented status in results, and do not automatically send unfinished runs to Apple Health or external integrations.
+- Reconcile checkpoint and history under the same run ID as one writer. A second Resume tap, repeat relaunch, or crash after a commit must not add a duplicate record or apply progress twice. If another run is active, ask the runner to end or save it first. Write failures should leave the prior checkpoint or history entry recoverable.
+- Initiate continuation only on the recording device. Do not sync resumability or enable competing sessions through iCloud, backup/restore, or the paired live UI. On a standalone Watch, verify return to the same ongoing workout versus recovery of a terminated one without the phone.
