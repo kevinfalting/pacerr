@@ -1,0 +1,7 @@
+## Decisions
+
+- Keep the current pace/speed wheels as the ordinary setup. Add a compact optional Presets entry point with Save Current Target and an identifiable list. Use platform-native list and confirmation interactions.
+- Store a stable preset ID, user label, and canonical physical rate for each entry. Names are nonempty and distinguishable within the list. Rename changes only the label; deleting or renaming a preset cannot invalidate a target already selected.
+- Applying is a deliberate selection and updates the ordinary setup target only. Use its existing representability, conversion, and rounding rules in the current format. Show the actual rate before apply and make rounding visible when it changes the result; an unrepresentable target leaves setup unchanged. Unit changes and rounding never overwrite the stored preset.
+- Keep values private on the device, usable without accounts or internet. A stable, versioned plain-data model can be implemented with native storage on either iOS or a future Android app; neither depends on Apple-only formats.
+- Watch applicability: adapt the preset picker for the wrist so saved local presets and the existing manual target flow work without a nearby phone, with a compact create/rename/delete flow evaluated separately. This draft does not sync presets between devices. No changes to active runs, Siri, split plans, or subscription/purchase behavior.
