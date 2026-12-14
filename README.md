@@ -27,6 +27,8 @@ The local signing file is ignored by Git. Sign in to your Apple Account in Xcode
 
 ## Development
 
+App contributions follow the OpenSpec workflow. Before editing app code, create or reuse a change in `openspec/changes/` and define the scope, expected behavior, and tasks. See [AGENTS.md](AGENTS.md) for the contribution workflow.
+
 Run all unit tests with `swift test`. GitHub Actions runs the same suite on every push to `main` and every pull request. CI also builds the iOS app for Simulator and enables complete Swift concurrency checking with compiler warnings treated as errors.
 
 Run `Scripts/test-simulator.sh` with the iOS 26.5 Simulator runtime to verify first-run location permission, pace feedback on a simulated route, and the run summary. CI also validates the privacy manifest and location settings in the built app bundle.
